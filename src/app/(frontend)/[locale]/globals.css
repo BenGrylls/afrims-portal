@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f8f5;
+  --surface: #ffffff;
+  --ink: #102418;
+  --brand: #113d1f;
+  --brand-dark: #081c0f;
+  --gold: #d4a017;
+}
+
+html.font-sm { font-size: 14.5px; }
+html.font-md { font-size: 16px; }
+html.font-lg { font-size: 18px; }
+
+/* โหมดสีตัดกันสูงตามมาตรฐาน WCAG 2.1 AA */
+body.high-contrast {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --ink: #ffffff;
+  --brand: #000000;
+  --brand-dark: #000000;
+  --gold: #ffe600;
+  background-color: #000 !important;
+  color: #fff !important;
+}

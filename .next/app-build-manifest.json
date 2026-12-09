@@ -1,0 +1,52 @@
+{
+  "pages": {
+    "/(frontend)/[locale]/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(frontend)/[locale]/layout.css",
+      "static/chunks/app/(frontend)/[locale]/layout.js"
+    ],
+    "/(frontend)/[locale]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/page.js"
+    ],
+    "/(frontend)/[locale]/(routes)/procurement/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/(routes)/procurement/page.js"
+    ],
+    "/(frontend)/[locale]/(routes)/about/[section]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/(routes)/about/[section]/page.js"
+    ],
+    "/(frontend)/[locale]/(routes)/divisions/[slug]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/(routes)/divisions/[slug]/page.js"
+    ],
+    "/(frontend)/[locale]/(routes)/calendar/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/(routes)/calendar/page.js"
+    ],
+    "/(frontend)/[locale]/(routes)/contact/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/[locale]/(routes)/contact/page.js"
+    ],
+    "/(payload)/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(payload)/layout.css",
+      "static/chunks/app/(payload)/layout.js"
+    ],
+    "/(payload)/admin/[[...segments]]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(payload)/admin/[[...segments]]/page.css",
+      "static/chunks/app/(payload)/admin/[[...segments]]/page.js"
+    ]
+  }
+}

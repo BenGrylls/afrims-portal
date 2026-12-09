@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: afrims_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: afrims_user
+      POSTGRES_PASSWORD: ChangeMeStrongPassword!
+      POSTGRES_DB: afrims_cms
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:

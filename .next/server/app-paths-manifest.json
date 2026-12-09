@@ -1,0 +1,4 @@
+{
+  "/(frontend)/[locale]/(routes)/procurement/page": "app/(frontend)/[locale]/(routes)/procurement/page.js",
+  "/(payload)/admin/[[...segments]]/page": "app/(payload)/admin/[[...segments]]/page.js"
+}
