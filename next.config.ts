@@ -1,7 +1,8 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
-// อนุญาตเฉพาะโดเมนวิดีโอที่ผ่านการตรวจสอบเท่านั้น (ป้องกัน XSS / Malicious Iframe)
+const isDev = process.env.NODE_ENV !== 'production'
+
 const ALLOWED_FRAME_DOMAINS = [
   'https://www.youtube.com',
   'https://www.youtube-nocookie.com',
@@ -15,9 +16,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: '/((?!admin|api).*)',
         headers: [
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -25,19 +25,19 @@ const nextConfig: NextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'",
+              `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''}`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
-              `img-src 'self' data: blob: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
-              `media-src 'self' blob: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
+              "font-src 'self' data: https://fonts.gstatic.com",
+              `img-src 'self' data: blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
+              `media-src 'self' blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
               `frame-src 'self' ${ALLOWED_FRAME_DOMAINS}`,
+              "connect-src 'self' ws: wss: https:",
             ].join('; '),
           },
         ],
       },
     ]
   },
-  // รักษา SEO เดิมจากโครงสร้าง URL เว็บเก่า afrims.go.th
   async redirects() {
     return [
       { source: '/', destination: '/th', permanent: false },
