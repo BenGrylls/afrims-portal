@@ -7,7 +7,7 @@ export const LabArticles: CollectionConfig = {
   slug: 'lab-articles',
   admin: {
     useAsTitle: 'title',
-    group: 'เนื้อหาเว็บไซต์หลัก',
+    group: 'บริการและวิชาการ',
   },
   access: {
     read: () => true,
@@ -22,7 +22,7 @@ export const LabArticles: CollectionConfig = {
   fields: [
     {
       name: 'subPageCategory',
-      label: 'หมวดหน้าย่อย (อิงตามเมนูเดิมของ afrims.go.th ครบทั้ง 5 หน้าย่อย)',
+      label: 'หมวดหมู่บริการห้องปฏิบัติการ (5 หมวด)',
       type: 'select',
       required: true,
       options: [
@@ -33,32 +33,23 @@ export const LabArticles: CollectionConfig = {
         { label: '5. คู่มือการเก็บ และส่งตรวจ ตัวอย่างทางห้องปฏิบัติการ', value: 'manual' },
       ],
     },
-    { name: 'title', label: 'ชื่อบทความ / บริการตรวจวิเคราะห์', type: 'text', localized: true, required: true },
-    { name: 'department', label: 'แผนก / กองผู้รับผิดชอบ', type: 'text', localized: true, required: true },
-    { name: 'summary', label: 'คำอธิบายย่อ', type: 'textarea', localized: true, required: true },
-    { name: 'articleContent', label: 'เนื้อหาบทความฉบับเต็ม', type: 'richText', localized: true },
+    { name: 'title', label: 'ชื่อบทความ / บริการตรวจ', type: 'text', localized: true, required: true },
+    { name: 'department', label: 'ห้องปฏิบัติการ / แผนกที่รับผิดชอบ', type: 'text', localized: true },
+    { name: 'summary', label: 'สรุปย่อหน้าการ์ด', type: 'textarea', localized: true },
+    { name: 'detailsText', label: 'รายละเอียดฉบับเต็ม (ชนิดสิ่งส่งตรวจ / เวลาทำการ / การติดต่อ)', type: 'textarea', localized: true },
+    { name: 'content', label: 'เนื้อหาเพิ่มเติม (Rich Text)', type: 'richText', localized: true },
     {
       name: 'feeRates',
-      label: 'ตารางอัตราค่าบริการ (ถ้ามี เช่น Rickettsia IFA)',
+      label: 'ตารางอัตราค่าบริการ (ถ้ามี)',
       type: 'array',
       fields: [
-        { name: 'testItem', label: 'รายการทดสอบ', type: 'text', required: true },
-        { name: 'price', label: 'อัตราค่าบริการ (บาท)', type: 'text', required: true },
+        { name: 'testItem', label: 'รายการทดสอบ', type: 'text', localized: true, required: true },
+        { name: 'price', label: 'อัตราค่าบริการ (เช่น 700 บาท)', type: 'text', localized: true, required: true },
       ],
     },
     mediaEmbedGroup,
-    {
-      name: 'pdfDocument',
-      label: 'แนบไฟล์ PDF โบรชัวร์ / คู่มือ (ระบบจะแปลงแสดงเป็นรูปภาพเอกสารทีละหน้าอัตโนมัติ)',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'renderedPdfPageUrls',
-      label: 'รูปภาพหน้าเอกสาร PDF (สร้างอัตโนมัติ)',
-      type: 'json',
-      admin: { readOnly: true },
-    },
-    { name: 'externalLink', label: 'ลิงก์ไปยังเว็บไซต์ภายนอก (ถ้ามี)', type: 'text' },
+    { name: 'pdfDocument', label: 'แนบไฟล์คู่มือ / โบรชัวร์ (PDF)', type: 'upload', relationTo: 'media' },
+    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true } },
+    { name: 'externalLink', label: 'ลิงก์ภายนอกที่เกี่ยวข้อง', type: 'text' },
   ],
 }

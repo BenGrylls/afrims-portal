@@ -1,99 +1,111 @@
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getPayloadClient, mediaOf } from '@/lib/data'
+import { t, toLocale } from '@/lib/i18n'
+import { LAB_KEYS, type LabKey } from '@/lib/site'
+import { PageHeader, PageBody } from '@/components/PageHeader'
+import { Rich } from '@/components/Rich'
 import { SafeVideoEmbed } from '@/components/SafeVideoEmbed'
 import { PdfDocumentViewer } from '@/components/PdfDocumentViewer'
 
-const LAB_TITLES: Record<string, string> = {
-  infectious: 'การตรวจวินิจฉัยโรคติดเชื้อ',
-  health: 'การตรวจสุขภาพประจำปี',
-  narcotics: 'การตรวจวิเคราะห์สารเสพติด',
-  environment: 'การตรวจวิเคราะห์สิ่งแวดล้อม',
-  manual: 'คู่มือการเก็บ และส่งตรวจ ตัวอย่างทางห้องปฏิบัติการ',
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string }> }): Promise<Metadata> {
+  const { locale, category } = await params
+  const l = toLocale(locale)
+  return (LAB_KEYS as readonly string[]).includes(category) ? { title: t(l, `lab${category}`), description: t(l, `labdesc${category}`) } : {}
 }
 
-export default async function LabSubPage({
-  params,
-}: {
-  params: Promise<{ locale: string; category: string }>
-}) {
-  const { locale, category } = await params
-  const payload = await getPayload({ config })
+export default async function LabCategoryPage({ params }: { params: Promise<{ locale: string; category: string }> }) {
+  const { locale: l, category } = await params
+  const locale = toLocale(l)
+  if (!(LAB_KEYS as readonly string[]).includes(category)) notFound()
+  const key = category as LabKey
 
-  const articles = await payload.find({
+  const payload = await getPayloadClient()
+  const res = await payload.find({
     collection: 'lab-articles',
-    where: { subPageCategory: { equals: category } },
-    locale: locale === 'en' ? 'en' : 'th',
+    where: { subPageCategory: { equals: key } },
+    sort: 'createdAt',
+    limit: 100,
+    locale,
+    depth: 1,
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="text-xs font-bold uppercase text-afrims-light">การตรวจทางห้องปฏิบัติการ</div>
-      <h1 className="mt-1 text-2xl font-bold text-afrims">{LAB_TITLES[category] || category}</h1>
-
-      <div className="mt-6 space-y-6">
-        {articles.docs.map((item: any) => {
-          const upMedia = typeof item.mediaAttachment?.uploadedMedia === 'object' ? item.mediaAttachment.uploadedMedia : null
-          const pdfObj = typeof item.pdfDocument === 'object' ? item.pdfDocument : null
-
-          return (
-            <article key={item.id} className="rounded-xl border border-emerald-900/15 bg-white p-6 shadow-sm">
-              <div className="text-xs font-semibold text-afrims-light">{item.department}</div>
-              <h2 className="mt-1 text-lg font-bold">{item.title}</h2>
-              <p className="mt-2 text-sm text-gray-700">{item.summary}</p>
-
-              {/* ตารางอัตราค่าบริการ (ถ้ามี) */}
-              {Array.isArray(item.feeRates) && item.feeRates.length > 0 && (
-                <div className="my-4 overflow-x-auto rounded-lg border">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-afrims-surface font-bold">
-                      <tr>
-                        <th className="p-3">รายการทดสอบ</th>
-                        <th className="p-3 text-right">อัตราค่าบริการ</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {item.feeRates.map((f: any, idx: number) => (
-                        <tr key={idx}>
-                          <td className="p-3">{f.testItem}</td>
-                          <td className="p-3 text-right font-semibold">{f.price}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* รูปภาพ / .mp4 / .wav / คลิป YouTube, Facebook, TikTok */}
-              <SafeVideoEmbed
-                videoUrl={item.mediaAttachment?.externalVideoUrl}
-                uploadedFileUrl={upMedia?.url}
-                mimeType={upMedia?.mimeType}
-                title={item.title}
-              />
-
-              {/* แสดงเอกสาร PDF เป็นรูปภาพทีละหน้าอัตโนมัติ */}
-              <PdfDocumentViewer
-                title={item.title}
-                pdfDownloadUrl={pdfObj?.url}
-                pageImageUrls={item.renderedPdfPageUrls}
-                allowDownload={true}
-              />
-
-              {item.externalLink && (
-                <a
-                  href={item.externalLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block rounded-lg border border-afrims px-4 py-1.5 text-xs font-semibold text-afrims hover:bg-afrims-surface"
+    <>
+      <PageHeader locale={locale} title={t(locale, `lab${key}`)} lead={t(locale, `labdesc${key}`)} crumbs={[{ label: t(locale, 'labs') }, { label: t(locale, `lab${key}`) }]} />
+      <PageBody>
+        {/* สลับหมวดบริการ — ลิงก์จริง ไม่ใช่ state */}
+        <nav aria-label={t(locale, 'labs')} className="mb-8">
+          <ul className="flex flex-wrap gap-2">
+            {LAB_KEYS.map((k) => (
+              <li key={k}>
+                <Link
+                  href={`/${locale}/labs/${k}`}
+                  aria-current={k === key ? 'page' : undefined}
+                  className="btn btn-sm btn-outline aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg"
                 >
-                  ไปยังลิงก์ที่เกี่ยวข้อง ↗
-                </a>
-              )}
-            </article>
-          )
-        })}
-      </div>
-    </div>
+                  {t(locale, `lab${k}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {res.docs.length === 0 && <p className="text-muted">{t(locale, 'noItems')}</p>}
+
+        <div className="space-y-8">
+          {res.docs.map((item: any) => {
+            const media = mediaOf(item.mediaAttachment?.uploadedMedia)
+            const pdf = mediaOf(item.pdfDocument)
+            const fees: any[] = Array.isArray(item.feeRates) ? item.feeRates : []
+            return (
+              <article key={item.id} className="card">
+                {item.department && <p className="badge">{item.department}</p>}
+                <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
+                {item.summary && <p className="mt-2 text-lg text-muted">{item.summary}</p>}
+
+                {item.detailsText && (
+                  <div className="mt-5">
+                    <h3 className="text-lg font-bold">{t(locale, 'labDetails')}</h3>
+                    <p className="mt-2 max-w-[46rem] whitespace-pre-line leading-[1.85]">{item.detailsText}</p>
+                  </div>
+                )}
+
+                <div className="mt-4"><Rich data={item.content} /></div>
+
+                {fees.length > 0 && (
+                  <div className="table-wrap mt-6">
+                    <table className="data-table">
+                      <caption className="px-4 py-3 text-left font-heading text-lg font-bold">{t(locale, 'labFee')}</caption>
+                      <thead>
+                        <tr><th scope="col">{t(locale, 'labTest')}</th><th scope="col" className="text-right">{t(locale, 'labFee')}</th></tr>
+                      </thead>
+                      <tbody>
+                        {fees.map((f, i) => (
+                          <tr key={f.id || i}><td>{f.testItem}</td><td className="whitespace-nowrap text-right font-semibold">{f.price}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <SafeVideoEmbed uploadedFileUrl={media?.url} mimeType={media?.mimeType} alt={media?.alt} videoUrl={item.mediaAttachment?.externalVideoUrl} title={item.title} locale={locale} />
+                <PdfDocumentViewer title={item.title} pdfDownloadUrl={pdf?.url} pageImageUrls={item.renderedPdfPageUrls} fileSize={pdf?.filesize} locale={locale} />
+
+                {/^https?:\/\//i.test(item.externalLink || '') && (
+                  <a href={item.externalLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-3">
+                    {t(locale, 'externalLink')} <span aria-hidden="true">↗</span><span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                  </a>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      </PageBody>
+    </>
   )
 }

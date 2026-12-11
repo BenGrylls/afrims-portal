@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-body: 'Prompt', 'Sarabun', 'Inter', sans-serif;
+  --afrims-navy: #0B2D1A;
+  --afrims-navy-dark: #08271A;
+  --afrims-blue: #17603A;
+  --afrims-gold: #FE9A00;
+  --afrims-gold-bright: #E5B842;
+}
+
+html[data-theme='light'], :root {
+  --theme-bg: #FAFAF5;
+  --theme-input-bg: #FFFFFF;
+  --theme-text: #1E293B;
+  --theme-elevation-0: #FAFAF5;
+  --theme-elevation-50: #FFFFFF;
+  --theme-elevation-100: #EEF5EF;
+  --theme-elevation-150: #E2E8F0;
+  --theme-elevation-200: #CBD5E1;
+  --theme-elevation-500: #475569;
+  --theme-elevation-800: #0B2D1A;
+  --theme-elevation-1000: #08271A;
+}
+
+html[data-theme='dark'] {
+  --theme-bg: #08271A;
+  --theme-input-bg: #0B2D1A;
+  --theme-text: #F1F5F9;
+  --theme-elevation-0: #08271A;
+  --theme-elevation-50: #0B2D1A;
+  --theme-elevation-100: #13335C;
+  --theme-elevation-150: #1B4275;
+  --theme-elevation-200: #255491;
+  --theme-elevation-500: #94A3B8;
+  --theme-elevation-800: #E2E8F0;
+  --theme-elevation-1000: #FFFFFF;
+}
+
+body { font-family: var(--font-body); }
+.app-header { border-bottom: 2px solid var(--afrims-gold); }
+.nav {
+  background: linear-gradient(180deg, var(--afrims-navy) 0%, var(--afrims-navy-dark) 100%);
+  border-right: 3px solid var(--afrims-gold);
+  color: #F1F5F9;
+}
+.nav a, .nav__link, .nav-group__toggle, .nav button { color: #E2E8F0; border-radius: 8px; }
+.nav a:hover, .nav__link:hover { background-color: rgba(29, 99, 184, 0.35); color: #FFFFFF; }
+.nav__link--active, .nav a.active {
+  background-color: rgba(197, 155, 39, 0.22);
+  border-left: 3px solid var(--afrims-gold-bright);
+  color: var(--afrims-gold-bright);
+  font-weight: 600;
+}
+.nav-group__label { color: var(--afrims-gold-bright); font-weight: 700; }
+.btn--style-primary { background-color: var(--afrims-blue); color: #FFFFFF; border: 1px solid var(--afrims-blue); font-weight: 600; border-radius: 10px; }
+.btn--style-primary:hover:not(:disabled) { background-color: var(--afrims-navy); border-color: var(--afrims-gold); }
+.card { border: 1px solid var(--theme-elevation-150); border-radius: 12px; transition: all 0.15s ease; }
+.card:hover { border-color: var(--afrims-gold); transform: translateY(-2px); }
+.login { background: linear-gradient(135deg, #08271A 0%, #0B2D1A 55%, #17603A 100%); }
+.afrims-welcome-banner {
+  background: linear-gradient(135deg, #08271A 0%, #0B2D1A 60%, #17603A 100%);
+  border: 1px solid rgba(197, 155, 39, 0.5);
+  border-bottom: 3px solid var(--afrims-gold);
+  border-radius: 14px;
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  color: #FFFFFF;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.afrims-welcome-banner__badge { background: rgba(197, 155, 39, 0.25); border: 1px solid var(--afrims-gold-bright); color: var(--afrims-gold-bright); font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.afrims-welcome-banner__title { margin: 8px 0 4px; font-size: 1.3rem; font-weight: 700; color: #FFFFFF; }
+.afrims-welcome-banner__desc { margin: 0; font-size: 0.88rem; color: #E2E8F0; }
+.afrims-welcome-banner__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.afrims-btn-gold { background: var(--afrims-gold); color: #08271A; font-weight: 700; font-size: 0.84rem; padding: 9px 16px; border-radius: 10px; text-decoration: none; }
+.afrims-btn-outline { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.35); color: #FFFFFF; font-weight: 600; font-size: 0.84rem; padding: 9px 16px; border-radius: 10px; text-decoration: none; }

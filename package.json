@@ -7,10 +7,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "payload": "payload"
+    "payload": "payload",
+    "typecheck": "tsc --noEmit",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.700.0",
+    "@fontsource/prompt": "^5.2.0",
+    "@fontsource/sarabun": "^5.2.0",
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
@@ -18,7 +23,7 @@
     "graphql": "^16.9.0",
     "jose": "^5.9.6",
     "lucide-react": "^1.89.0",
-    "next": "^15.4.11",
+    "next": "15.4.11",
     "payload": "3.95.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

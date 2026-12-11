@@ -212,9 +212,10 @@ export interface LabArticle {
   id: number;
   subPageCategory: 'infectious' | 'health' | 'narcotics' | 'environment' | 'manual';
   title: string;
-  department: string;
-  summary: string;
-  articleContent?: {
+  department?: string | null;
+  summary?: string | null;
+  detailsText?: string | null;
+  content?: {
     root: {
       type: string;
       children: {
@@ -261,11 +262,14 @@ export interface LabArticle {
 export interface Procurement {
   id: number;
   title: string;
-  category: 'plan' | 'tor' | 'invitation' | 'median_price' | 'winner' | 'contract';
+  category: 'plan' | 'tor' | 'invitation' | 'median_price' | 'winner' | 'contract' | 'newsletter';
   fiscalYear: string;
+  procurementMethod?: string | null;
   budgetAmount?: string | null;
   publishedDate: string;
-  pdfFile: number | Media;
+  status?: ('draft' | 'pending_review' | 'published') | null;
+  pdfFile?: (number | null) | Media;
+  externalUrl?: string | null;
   renderedPdfPageUrls?:
     | {
         [k: string]: unknown;
@@ -275,7 +279,6 @@ export interface Procurement {
     | number
     | boolean
     | null;
-  status?: ('draft' | 'review' | 'published') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -305,7 +308,8 @@ export interface Division {
   id: number;
   slug: 'admin' | 'research' | 'analysis' | 'others';
   title: string;
-  mission?: {
+  summary?: string | null;
+  overview?: {
     root: {
       type: string;
       children: {
@@ -323,7 +327,7 @@ export interface Division {
   subUnits?:
     | {
         unitName: string;
-        description: string;
+        description?: string | null;
         externalUrl?: string | null;
         id?: string | null;
       }[]
@@ -352,6 +356,7 @@ export interface Division {
 export interface ProjectsAndReport {
   id: number;
   itemType: 'project' | 'annual_report' | 'news';
+  publishedDate?: string | null;
   tag: string;
   title: string;
   summary: string;
@@ -588,7 +593,8 @@ export interface LabArticlesSelect<T extends boolean = true> {
   title?: T;
   department?: T;
   summary?: T;
-  articleContent?: T;
+  detailsText?: T;
+  content?: T;
   feeRates?:
     | T
     | {
@@ -616,11 +622,13 @@ export interface ProcurementsSelect<T extends boolean = true> {
   title?: T;
   category?: T;
   fiscalYear?: T;
+  procurementMethod?: T;
   budgetAmount?: T;
   publishedDate?: T;
-  pdfFile?: T;
-  renderedPdfPageUrls?: T;
   status?: T;
+  pdfFile?: T;
+  externalUrl?: T;
+  renderedPdfPageUrls?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -650,7 +658,8 @@ export interface ExecutivesSelect<T extends boolean = true> {
 export interface DivisionsSelect<T extends boolean = true> {
   slug?: T;
   title?: T;
-  mission?: T;
+  summary?: T;
+  overview?: T;
   subUnits?:
     | T
     | {
@@ -676,6 +685,7 @@ export interface DivisionsSelect<T extends boolean = true> {
  */
 export interface ProjectsAndReportsSelect<T extends boolean = true> {
   itemType?: T;
+  publishedDate?: T;
   tag?: T;
   title?: T;
   summary?: T;
@@ -776,24 +786,40 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSetting {
   id: number;
+  logo?: (number | null) | Media;
+  splashModal?: {
+    enabled?: boolean | null;
+    occasionTheme?: ('royal_gold' | 'mourning' | 'afrims_green') | null;
+    enableSiteGrayscale?: boolean | null;
+    displayFrequency?: ('once_per_session' | 'always') | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    posterImage?: (number | null) | Media;
+    headline?: string | null;
+    subheadline?: string | null;
+    signOffText?: string | null;
+    enterButtonText?: string | null;
+    secondaryButtonLabel?: string | null;
+    secondaryButtonUrl?: string | null;
+  };
   announcementBanner?: {
     enabled?: boolean | null;
     message?: string | null;
     externalUrl?: string | null;
   };
-  hero: {
+  hero?: {
     eyebrow?: string | null;
-    headline: string;
+    headline?: string | null;
     subheadline?: string | null;
     mediaAttachment?: {
       uploadedMedia?: (number | null) | Media;
       externalVideoUrl?: string | null;
     };
   };
-  contactInfo: {
-    address: string;
-    phone: string;
-    email: string;
+  contactInfo?: {
+    address?: string | null;
+    phone?: string | null;
+    email?: string | null;
     officeHours?: string | null;
   };
   updatedAt?: string | null;
@@ -806,6 +832,91 @@ export interface SiteSetting {
 export interface AboutPage {
   id: number;
   history?: {
+    /**
+     * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
+     */
+    contentBlocks?:
+      | (
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'text';
+            }
+          | {
+              image: number | Media;
+              caption?: string | null;
+              size?: ('full' | 'medium' | 'small') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'image';
+            }
+          | {
+              columns?: ('2' | '3' | '4') | null;
+              images?:
+                | {
+                    image: number | Media;
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'gallery';
+            }
+          | {
+              mediaAttachment?: {
+                uploadedMedia?: (number | null) | Media;
+                externalVideoUrl?: string | null;
+              };
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'media';
+            }
+          | {
+              heading?: string | null;
+              items?:
+                | {
+                    yearTitle: string;
+                    detail: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'timeline';
+            }
+          | {
+              title?: string | null;
+              file: number | Media;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'pdf';
+            }
+        )[]
+      | null;
+    summary?: string | null;
+    timeline?:
+      | {
+          yearTitle: string;
+          detail: string;
+          id?: string | null;
+        }[]
+      | null;
     content?: {
       root: {
         type: string;
@@ -827,16 +938,176 @@ export interface AboutPage {
     };
   };
   structure?: {
+    /**
+     * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
+     */
+    contentBlocks?:
+      | (
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'text';
+            }
+          | {
+              image: number | Media;
+              caption?: string | null;
+              size?: ('full' | 'medium' | 'small') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'image';
+            }
+          | {
+              columns?: ('2' | '3' | '4') | null;
+              images?:
+                | {
+                    image: number | Media;
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'gallery';
+            }
+          | {
+              mediaAttachment?: {
+                uploadedMedia?: (number | null) | Media;
+                externalVideoUrl?: string | null;
+              };
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'media';
+            }
+          | {
+              heading?: string | null;
+              items?:
+                | {
+                    yearTitle: string;
+                    detail: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'timeline';
+            }
+          | {
+              title?: string | null;
+              file: number | Media;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'pdf';
+            }
+        )[]
+      | null;
     description?: string | null;
     mediaAttachment?: {
       uploadedMedia?: (number | null) | Media;
       externalVideoUrl?: string | null;
     };
-    orgChartPdf?: (number | null) | Media;
+    pdfDocument?: (number | null) | Media;
   };
   visionMission?: {
+    /**
+     * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
+     */
+    contentBlocks?:
+      | (
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'text';
+            }
+          | {
+              image: number | Media;
+              caption?: string | null;
+              size?: ('full' | 'medium' | 'small') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'image';
+            }
+          | {
+              columns?: ('2' | '3' | '4') | null;
+              images?:
+                | {
+                    image: number | Media;
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'gallery';
+            }
+          | {
+              mediaAttachment?: {
+                uploadedMedia?: (number | null) | Media;
+                externalVideoUrl?: string | null;
+              };
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'media';
+            }
+          | {
+              heading?: string | null;
+              items?:
+                | {
+                    yearTitle: string;
+                    detail: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'timeline';
+            }
+          | {
+              title?: string | null;
+              file: number | Media;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'pdf';
+            }
+        )[]
+      | null;
     vision?: string | null;
-    missions?: {
+    missions?:
+      | {
+          itemText: string;
+          id?: string | null;
+        }[]
+      | null;
+    missionAndStrategy?: {
       root: {
         type: string;
         children: {
@@ -851,10 +1122,87 @@ export interface AboutPage {
       };
       [k: string]: unknown;
     } | null;
-    strategyPdf?: (number | null) | Media;
   };
   cultureMotto?: {
+    /**
+     * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
+     */
+    contentBlocks?:
+      | (
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'text';
+            }
+          | {
+              image: number | Media;
+              caption?: string | null;
+              size?: ('full' | 'medium' | 'small') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'image';
+            }
+          | {
+              columns?: ('2' | '3' | '4') | null;
+              images?:
+                | {
+                    image: number | Media;
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'gallery';
+            }
+          | {
+              mediaAttachment?: {
+                uploadedMedia?: (number | null) | Media;
+                externalVideoUrl?: string | null;
+              };
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'media';
+            }
+          | {
+              heading?: string | null;
+              items?:
+                | {
+                    yearTitle: string;
+                    detail: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'timeline';
+            }
+          | {
+              title?: string | null;
+              file: number | Media;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'pdf';
+            }
+        )[]
+      | null;
     motto?: string | null;
+    detailText?: string | null;
     description?: {
       root: {
         type: string;
@@ -883,6 +1231,24 @@ export interface AboutPage {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  logo?: T;
+  splashModal?:
+    | T
+    | {
+        enabled?: T;
+        occasionTheme?: T;
+        enableSiteGrayscale?: T;
+        displayFrequency?: T;
+        startDate?: T;
+        endDate?: T;
+        posterImage?: T;
+        headline?: T;
+        subheadline?: T;
+        signOffText?: T;
+        enterButtonText?: T;
+        secondaryButtonLabel?: T;
+        secondaryButtonUrl?: T;
+      };
   announcementBanner?:
     | T
     | {
@@ -923,6 +1289,82 @@ export interface AboutPagesSelect<T extends boolean = true> {
   history?:
     | T
     | {
+        contentBlocks?:
+          | T
+          | {
+              text?:
+                | T
+                | {
+                    content?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              image?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    size?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              gallery?:
+                | T
+                | {
+                    columns?: T;
+                    images?:
+                      | T
+                      | {
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              media?:
+                | T
+                | {
+                    mediaAttachment?:
+                      | T
+                      | {
+                          uploadedMedia?: T;
+                          externalVideoUrl?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              timeline?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          yearTitle?: T;
+                          detail?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              pdf?:
+                | T
+                | {
+                    title?: T;
+                    file?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
+        summary?: T;
+        timeline?:
+          | T
+          | {
+              yearTitle?: T;
+              detail?: T;
+              id?: T;
+            };
         content?: T;
         mediaAttachment?:
           | T
@@ -934,6 +1376,74 @@ export interface AboutPagesSelect<T extends boolean = true> {
   structure?:
     | T
     | {
+        contentBlocks?:
+          | T
+          | {
+              text?:
+                | T
+                | {
+                    content?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              image?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    size?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              gallery?:
+                | T
+                | {
+                    columns?: T;
+                    images?:
+                      | T
+                      | {
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              media?:
+                | T
+                | {
+                    mediaAttachment?:
+                      | T
+                      | {
+                          uploadedMedia?: T;
+                          externalVideoUrl?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              timeline?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          yearTitle?: T;
+                          detail?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              pdf?:
+                | T
+                | {
+                    title?: T;
+                    file?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
         description?: T;
         mediaAttachment?:
           | T
@@ -941,19 +1451,161 @@ export interface AboutPagesSelect<T extends boolean = true> {
               uploadedMedia?: T;
               externalVideoUrl?: T;
             };
-        orgChartPdf?: T;
+        pdfDocument?: T;
       };
   visionMission?:
     | T
     | {
+        contentBlocks?:
+          | T
+          | {
+              text?:
+                | T
+                | {
+                    content?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              image?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    size?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              gallery?:
+                | T
+                | {
+                    columns?: T;
+                    images?:
+                      | T
+                      | {
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              media?:
+                | T
+                | {
+                    mediaAttachment?:
+                      | T
+                      | {
+                          uploadedMedia?: T;
+                          externalVideoUrl?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              timeline?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          yearTitle?: T;
+                          detail?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              pdf?:
+                | T
+                | {
+                    title?: T;
+                    file?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
         vision?: T;
-        missions?: T;
-        strategyPdf?: T;
+        missions?:
+          | T
+          | {
+              itemText?: T;
+              id?: T;
+            };
+        missionAndStrategy?: T;
       };
   cultureMotto?:
     | T
     | {
+        contentBlocks?:
+          | T
+          | {
+              text?:
+                | T
+                | {
+                    content?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              image?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    size?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              gallery?:
+                | T
+                | {
+                    columns?: T;
+                    images?:
+                      | T
+                      | {
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              media?:
+                | T
+                | {
+                    mediaAttachment?:
+                      | T
+                      | {
+                          uploadedMedia?: T;
+                          externalVideoUrl?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              timeline?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          yearTitle?: T;
+                          detail?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                    blockName?: T;
+                  };
+              pdf?:
+                | T
+                | {
+                    title?: T;
+                    file?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
         motto?: T;
+        detailText?: T;
         description?: T;
         mediaAttachment?:
           | T

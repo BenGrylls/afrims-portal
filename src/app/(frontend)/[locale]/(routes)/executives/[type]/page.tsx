@@ -1,74 +1,103 @@
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { getPayloadClient, mediaOf } from '@/lib/data'
+import { t, toLocale } from '@/lib/i18n'
+import { PageHeader, PageBody } from '@/components/PageHeader'
 import { SafeVideoEmbed } from '@/components/SafeVideoEmbed'
 
-export default async function ExecutivesPage({
-  params,
-}: {
-  params: Promise<{ locale: string; type: string }>
-}) {
-  const { locale, type } = await params
-  const recordType = type === 'directory' ? 'directory' : 'current'
-  const payload = await getPayload({ config })
+export const dynamic = 'force-dynamic'
 
-  const execs = await payload.find({
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; type: string }> }): Promise<Metadata> {
+  const { locale, type } = await params
+  return { title: t(toLocale(locale), type === 'directory' ? 'execDirectory' : 'execCurrent') }
+}
+
+export default async function ExecutivesPage({ params }: { params: Promise<{ locale: string; type: string }> }) {
+  const { locale: l, type } = await params
+  const locale = toLocale(l)
+  const recordType = type === 'directory' ? 'directory' : 'current'
+  const payload = await getPayloadClient()
+  const res = await payload.find({
     collection: 'executives',
     where: { recordType: { equals: recordType } },
     sort: 'orderNumber',
-    locale: locale === 'en' ? 'en' : 'th',
+    locale,
     limit: 100,
+    depth: 1,
   })
+  const title = t(locale, recordType === 'current' ? 'execCurrent' : 'execDirectory')
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="text-xs font-bold uppercase text-afrims-light">ผู้บริหาร</div>
-      <h1 className="mt-1 text-2xl font-bold text-afrims">
-        {recordType === 'current' ? 'ผู้บังคับบัญชา' : 'ทำเนียบผู้บังคับบัญชา'}
-      </h1>
+    <>
+      <PageHeader locale={locale} title={title} crumbs={[{ label: t(locale, 'units') }, { label: title }]} />
+      <PageBody>
+        <nav aria-label={t(locale, 'units')} className="mb-8">
+          <ul className="flex flex-wrap gap-2">
+            {(['current', 'directory'] as const).map((k) => (
+              <li key={k}>
+                <Link href={`/${locale}/executives/${k}`} aria-current={k === recordType ? 'page' : undefined} className="btn btn-sm btn-outline aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg">
+                  {t(locale, k === 'current' ? 'execCurrent' : 'execDirectory')}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      {recordType === 'current' ? (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {execs.docs.map((ex: any) => {
-            const mediaObj = typeof ex.mediaAttachment?.uploadedMedia === 'object' ? ex.mediaAttachment.uploadedMedia : null
-            return (
-              <div key={ex.id} className="rounded-xl border bg-white p-5 shadow-sm">
-                <SafeVideoEmbed
-                  uploadedFileUrl={mediaObj?.url}
-                  mimeType={mediaObj?.mimeType}
-                  videoUrl={ex.mediaAttachment?.externalVideoUrl}
-                  title={ex.fullName}
-                />
-                <h2 className="mt-3 text-base font-bold text-afrims">{ex.fullName}</h2>
-                <p className="text-xs text-gray-600">{ex.position}</p>
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-afrims-surface font-bold text-afrims">
-              <tr>
-                <th className="p-3.5">ลำดับ</th>
-                <th className="p-3.5">ยศ – ชื่อ – สกุล</th>
-                <th className="p-3.5">ตำแหน่ง</th>
-                <th className="p-3.5">วาระการดำรงตำแหน่ง</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {execs.docs.map((ex: any) => (
-                <tr key={ex.id}>
-                  <td className="p-3.5 font-semibold">{ex.orderNumber}</td>
-                  <td className="p-3.5">{ex.fullName}</td>
-                  <td className="p-3.5">{ex.position}</td>
-                  <td className="p-3.5 text-gray-600">{ex.termPeriod || '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+        {res.docs.length === 0 && <p className="text-muted">{t(locale, 'noItems')}</p>}
+
+        {recordType === 'current' ? (
+          // การ์ดภาพบุคคลแนวตั้ง จัดเป็นกริด (ไม่ใช่การ์ดแนวนอนยาวต่อคน)
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {res.docs.map((ex: any, i: number) => {
+              const m = mediaOf(ex.mediaAttachment?.uploadedMedia)
+              const isImage = m?.mimeType?.startsWith('image/')
+              return (
+                <li key={ex.id} className={`card overflow-hidden !p-0 ${i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+                  <div className="aspect-[3/4] bg-line">
+                    {isImage && m?.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.url} alt={ex.fullName} loading={i < 4 ? 'eager' : 'lazy'} className="h-full w-full object-cover object-top" />
+                    ) : (
+                      <SafeVideoEmbed uploadedFileUrl={m?.url} mimeType={m?.mimeType} videoUrl={ex.mediaAttachment?.externalVideoUrl} title={ex.fullName} locale={locale} />
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <h2 className="text-lg font-bold">{ex.fullName}</h2>
+                    <p className="mt-1 text-[0.95rem] text-muted">{ex.position}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          res.docs.length > 0 && (
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption className="sr-only">{title}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t(locale, 'order')}</th>
+                    <th scope="col">{t(locale, 'rankName')}</th>
+                    <th scope="col">{t(locale, 'position')}</th>
+                    <th scope="col">{t(locale, 'term')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {res.docs.map((ex: any) => (
+                    <tr key={ex.id}>
+                      <td className="font-semibold">{ex.orderNumber}</td>
+                      <th scope="row" className="!bg-transparent font-medium">{ex.fullName}</th>
+                      <td>{ex.position}</td>
+                      <td className="text-muted">{ex.termPeriod || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+      </PageBody>
+    </>
   )
 }

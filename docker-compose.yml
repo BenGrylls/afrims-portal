@@ -12,5 +12,21 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
 
+  app:
+    build: .
+    container_name: afrims_app
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file: .env
+    environment:
+      # ในเครือข่าย compose ให้ชี้ไปที่ชื่อบริการ postgres (ไม่ใช่ localhost)
+      DATABASE_URI: postgresql://afrims_user:ChangeMeStrongPassword!@postgres:5432/afrims_cms
+    ports:
+      - "3000:3000"
+    volumes:
+      - media_data:/app/public/media
+
 volumes:
   pg_data:
+  media_data:

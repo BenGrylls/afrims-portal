@@ -2,27 +2,146 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ───────── Design tokens (ค่า RGB) ─────────
+   แบรนด์: เขียวเข้ม + ทอง ตามตราสถาบัน — เปลี่ยนสีหลักได้ที่นี่ที่เดียว
+   ทุกคู่สี text/background ผ่าน WCAG AA (≥ 4.5:1) */
 :root {
-  --bg: #f5f8f5;
-  --surface: #ffffff;
-  --ink: #102418;
-  --brand: #113d1f;
-  --brand-dark: #081c0f;
-  --gold: #d4a017;
+  --c-page: 250 250 245;
+  --c-surface: 255 255 255;
+  --c-tint: 238 245 239;
+  --c-line: 214 226 217;
+  --c-ink: 27 43 34;
+  --c-muted: 74 90 80;
+  --c-brand: 23 96 58;
+  --c-brand-hover: 17 77 46;
+  --c-on-brand: 255 255 255;
+  --c-dark: 11 45 26;
+  --c-on-dark: 255 255 255;
+  --c-on-dark-muted: 201 216 206;
+  --c-accent: 254 154 0;
+  --c-on-accent: 11 45 26;
+  --c-accent-ink: 138 90 0;
+  --c-accent-soft: 255 244 219;
+  --c-danger: 185 28 28;
+  --c-danger-soft: 254 242 242;
+  --c-focus: 11 45 26;
 }
 
-html.font-sm { font-size: 14.5px; }
-html.font-md { font-size: 16px; }
-html.font-lg { font-size: 18px; }
-
-/* โหมดสีตัดกันสูงตามมาตรฐาน WCAG 2.1 AA */
-body.high-contrast {
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --ink: #ffffff;
-  --brand: #000000;
-  --brand-dark: #000000;
-  --gold: #ffe600;
-  background-color: #000 !important;
-  color: #fff !important;
+/* โหมดสีตัดกันสูง — สลับด้วย class "hc" บน <html> */
+html.hc {
+  --c-page: 0 0 0;
+  --c-surface: 0 0 0;
+  --c-tint: 18 18 18;
+  --c-line: 255 255 255;
+  --c-ink: 255 255 255;
+  --c-muted: 235 235 235;
+  --c-brand: 255 230 0;
+  --c-brand-hover: 255 242 117;
+  --c-on-brand: 0 0 0;
+  --c-dark: 0 0 0;
+  --c-on-dark: 255 255 255;
+  --c-on-dark-muted: 235 235 235;
+  --c-accent: 255 230 0;
+  --c-on-accent: 0 0 0;
+  --c-accent-ink: 255 230 0;
+  --c-accent-soft: 28 28 0;
+  --c-danger: 255 170 170;
+  --c-danger-soft: 40 0 0;
+  --c-focus: 255 230 0;
 }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+html.fs-sm { font-size: 14.5px; }
+html.fs-lg { font-size: 18.5px; }
+/* โหมดไว้อาลัย — ควบคุมจาก CMS (ตั้งที่ layout ฝั่งเซิร์ฟเวอร์ ใช้ได้ทุกหน้า) */
+html.mourning { filter: grayscale(85%); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  background: rgb(var(--c-page));
+  color: rgb(var(--c-ink));
+  font-family: theme('fontFamily.sans');
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: theme('fontFamily.heading'); line-height: 1.35; color: rgb(var(--c-ink)); text-wrap: balance; }
+a { color: rgb(var(--c-brand)); }
+
+/* โฟกัสคีย์บอร์ดต้องมองเห็นชัด (WCAG 2.4.7) */
+:focus-visible {
+  outline: 3px solid rgb(var(--c-focus));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.on-dark :focus-visible { outline-color: rgb(255 255 255); }
+
+.skip-link {
+  position: absolute; left: 0.75rem; top: -4rem; z-index: 200;
+  background: rgb(var(--c-accent)); color: rgb(var(--c-on-accent));
+  padding: 0.6rem 1rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; }
+
+@layer components {
+  .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6; }
+
+  /* ปุ่ม: ความสูงอย่างน้อย 44px ตามแนวทางพื้นที่สัมผัส */
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border-2 border-transparent px-5 py-2 font-heading text-[1rem] font-medium no-underline transition-colors; }
+  .btn-primary { @apply bg-brand text-brand-fg hover:bg-brand-hover; }
+  .btn-accent { @apply bg-accent text-accent-fg hover:brightness-95; }
+  .btn-outline { @apply border-brand bg-transparent text-brand hover:bg-tint; }
+  .btn-sm { @apply min-h-[40px] px-4 text-[0.9375rem]; }
+
+  /* การ์ด: ใช้กับ "สิ่งที่เปิดอ่านเป็นชิ้น" (ข่าว/รายงาน) เท่านั้น — เส้นขอบบาง ไม่ใส่เงา */
+  .card { @apply rounded-xl border border-line bg-surface p-5 sm:p-6; }
+  .card-link { @apply block text-ink no-underline transition-colors hover:border-brand; }
+  .card-link:hover .card-title { @apply underline decoration-2 underline-offset-4; }
+  .badge { @apply inline-flex items-center rounded-md bg-tint px-2.5 py-0.5 text-[0.875rem] font-semibold text-brand; }
+  .badge-accent { @apply bg-accent-soft text-accent-ink; }
+
+  .section { @apply py-10 sm:py-14; }
+  .section-title { @apply font-heading text-[1.625rem] font-bold tracking-tight text-ink sm:text-[1.875rem]; }
+  .section-sub { @apply mt-2 max-w-[34rem] text-[1.0625rem] text-muted; }
+
+  /* ลิงก์ "ดูทั้งหมด" — ตัวหนังสือล้วน ไม่ใช่ปุ่ม เพื่อไม่แย่งความสนใจจากเนื้อหา */
+  .link-more { @apply inline-flex min-h-[44px] items-center gap-1.5 font-heading font-medium text-brand underline-offset-4 hover:underline; }
+
+  /* แถวรายการ: เส้นคั่นบาง ๆ แทนการ์ดซ้อนการ์ด */
+  .rows { @apply divide-y divide-line border-y border-line; }
+  .row-link { @apply flex items-start gap-4 px-1 py-4 text-ink no-underline transition-colors hover:bg-tint sm:px-3; }
+  .row-link:hover .row-title { @apply underline decoration-2 underline-offset-4; }
+
+  .table-wrap { @apply overflow-x-auto rounded-xl border border-line bg-surface; }
+  .data-table { @apply w-full text-left text-[0.95rem]; }
+  .data-table th { @apply bg-tint px-4 py-3 font-heading font-medium text-ink; }
+  .data-table td { @apply border-t border-line px-4 py-3 align-top; }
+
+  .input { @apply min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted; }
+
+  /* ใบปฏิทินวันที่ */
+  .date-leaf { @apply flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-lg border border-line bg-surface text-center; }
+
+  /* ลวดลายถาดเพาะเชื้อ (microplate) — ตกแต่งเท่านั้น ซ่อนในโหมดสีตัดกันสูง */
+  .plate { @apply pointer-events-none select-none; }
+
+  /* เนื้อหา Rich Text / บทความ: จำกัดความกว้างบรรทัด ~70 ตัวอักษร */
+  .rich { @apply max-w-[46rem] text-[1.0625rem] leading-[1.85]; }
+  .rich > * + * { @apply mt-4; }
+  .rich h2 { @apply mt-8 text-2xl font-bold; }
+  .rich h3 { @apply mt-6 text-xl font-bold; }
+  .rich ul { @apply list-disc pl-6; }
+  .rich ol { @apply list-decimal pl-6; }
+  .rich li + li { @apply mt-1; }
+  .rich a { @apply underline underline-offset-2; }
+  .rich blockquote { @apply border-l-4 border-accent pl-4 text-muted; }
+  .rich img { @apply h-auto max-w-full rounded-xl; }
+}
+
+html.hc .plate { display: none; }
+/* แถบเลื่อนแนวนอน (แท็บหมวดหมู่บนมือถือ) ซ่อนแถบเลื่อนแต่ยังเลื่อนได้ */
+.scroll-x { overflow-x: auto; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }

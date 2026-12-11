@@ -26,8 +26,8 @@ const nextConfig: NextConfig = {
             value: [
               "default-src 'self'",
               `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''}`,
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' data: https://fonts.gstatic.com",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self' data:",
               `img-src 'self' data: blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
               `media-src 'self' blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
               `frame-src 'self' ${ALLOWED_FRAME_DOMAINS}`,

@@ -1,147 +1,290 @@
 import React from 'react'
 import Link from 'next/link'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
+import { dateParts, formatDate, t, toLocale, type Locale } from '@/lib/i18n'
+import { LAB_ICONS, LAB_KEYS } from '@/lib/site'
 import { SafeVideoEmbed } from '@/components/SafeVideoEmbed'
+import { PlateRow } from '@/components/PlateMotif'
+
+export const dynamic = 'force-dynamic'
+
+async function safeFind(args: Parameters<Awaited<ReturnType<typeof getPayloadClient>>['find']>[0]) {
+  try {
+    const payload = await getPayloadClient()
+    return (await payload.find(args)).docs as any[]
+  } catch {
+    return []
+  }
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+const Chevron = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted"><path d="M9 6l6 6-6 6" /></svg>
+)
+
+const TILE_ICONS = {
+  labs: LAB_ICONS.narcotics,
+  procurement: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6',
+  news: 'M4 5h13v14H6a2 2 0 01-2-2V5zM17 9h3v8a2 2 0 01-2 2M7 9h7M7 13h7',
+  contact: 'M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale: rawLocale } = await params
-  const locale = rawLocale === 'en' ? 'en' : 'th'
-  const payload = await getPayload({ config })
+  const locale: Locale = toLocale((await params).locale)
+  const p = (path: string) => `/${locale}${path}`
+  const settings = await getSettings(locale)
+  const hero = settings?.hero || {}
 
-  const [settings, projectsRes, reportsRes, procRes, extLinksRes] = await Promise.all([
-    payload.findGlobal({ slug: 'site-settings', locale }),
-    payload.find({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, locale, limit: 7 }),
-    payload.find({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, locale, limit: 3 }),
-    payload.find({ collection: 'procurements', where: { status: { equals: 'published' } }, limit: 6, sort: '-publishedDate' }),
-    payload.find({ collection: 'external-links', locale, sort: 'sortOrder', limit: 20 }),
+  // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
+  const [announcements, news, projects, reports, events] = await Promise.all([
+    safeFind({ collection: 'procurements', where: { and: [{ status: { equals: 'published' } }, { category: { not_equals: 'newsletter' } }] }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
+    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'news' } }, sort: '-publishedDate', limit: 3, locale, depth: 1 }),
+    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, sort: '-createdAt', limit: 6, locale, depth: 0 }),
+    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
+    safeFind({ collection: 'calendar-events', where: { eventDate: { greater_than_equal: new Date().toISOString() } }, sort: 'eventDate', limit: 3, locale, depth: 0 }),
   ])
 
-  const heroMedia = typeof settings?.hero?.mediaAttachment?.uploadedMedia === 'object'
-    ? settings.hero.mediaAttachment.uploadedMedia
-    : null
+  const heroMedia = mediaOf(hero.mediaAttachment?.uploadedMedia)
+  const heroVideo = hero.mediaAttachment?.externalVideoUrl
+
+  const tiles = [
+    { href: p('/labs/infectious'), title: t(locale, 'tileLabs'), sub: t(locale, 'tileLabsSub'), icon: TILE_ICONS.labs, primary: true },
+    { href: p('/procurement'), title: t(locale, 'procurement'), sub: t(locale, 'tileProcSub'), icon: TILE_ICONS.procurement },
+    { href: p('/news'), title: t(locale, 'news'), sub: t(locale, 'tileNewsSub'), icon: TILE_ICONS.news },
+    { href: p('/contact'), title: t(locale, 'tileContact'), sub: t(locale, 'tileContactSub'), icon: TILE_ICONS.contact },
+  ]
+  const [featured, ...otherNews] = news
+  const coverOf = (n: any) => {
+    const m = mediaOf(n?.mediaAttachment?.uploadedMedia)
+    return m?.mimeType?.startsWith('image/') && m.url ? m.url : null
+  }
 
   return (
-    <div>
-      {/* Hero Section (ธีมสีเขียวเข้มกองทัพบก + ทอง) */}
-      <section className="bg-gradient-to-br from-afrims-dark via-afrims to-afrims-light py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4">
-          <span className="inline-block rounded-full border border-afrims-gold/50 bg-afrims-gold/20 px-3 py-1 text-xs font-semibold text-afrims-goldBright">
-            {settings?.hero?.eyebrow || 'กรมแพทย์ทหารบก • ศูนย์กลางการวิจัยและพัฒนาวิทยาศาสตร์การแพทย์ทหาร'}
-          </span>
-          <h1 className="mt-4 max-w-3xl text-2xl font-bold leading-snug md:text-4xl">
-            {settings?.hero?.headline || 'เป็นเลิศด้านการวิจัยทางการแพทย์ทหาร เป็นที่ยอมรับในระดับประเทศและภูมิภาค'}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-emerald-100/90 md:text-base">{settings?.hero?.subheadline}</p>
+    <>
+      {/* ───── Hero: หัวข้อ + ทางลัด 4 งานที่พบบ่อย + ประกาศล่าสุด (มือถือ: หัวข้อ → ทางลัด → ประกาศ) ───── */}
+      <section className="on-dark relative isolate overflow-hidden bg-dark text-dark-fg" aria-labelledby="hero-title">
+        <div className="container-site grid items-center gap-x-12 gap-y-8 pb-14 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-12 lg:pb-16 lg:pt-16">
+          <div className="lg:col-span-7">
+            <p className="text-base font-medium text-accent sm:text-[1.0625rem]">{hero.eyebrow || t(locale, 'heroEyebrow')}</p>
+            <h1 id="hero-title" className="mt-3 text-[1.875rem] font-bold leading-snug text-dark-fg sm:text-4xl lg:text-[2.6rem]">{hero.headline || t(locale, 'heroTitle')}</h1>
+            <p className="mt-4 max-w-xl text-[1.0625rem] text-dark-muted sm:text-lg">{hero.subheadline || t(locale, 'heroSub')}</p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/${locale}/labs/infectious`}
-              className="rounded-lg bg-afrims-gold px-5 py-2.5 text-sm font-bold text-afrims-dark hover:bg-afrims-goldBright"
-            >
-              การตรวจทางห้องปฏิบัติการ
-            </Link>
-            <Link
-              href={`/${locale}/procurement`}
-              className="rounded-lg border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
-            >
-              ค้นหาประกาศจัดซื้อจัดจ้าง
-            </Link>
+            <nav aria-label={t(locale, 'quickAccess')} className="mt-8">
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {tiles.map((x) => (
+                  <li key={x.href}>
+                    <Link
+                      href={x.href}
+                      className={`group flex h-full items-start gap-3.5 rounded-xl border-2 p-4 no-underline transition-colors ${
+                        x.primary ? 'border-accent bg-accent text-accent-fg hover:brightness-95' : 'border-line bg-surface text-ink hover:border-accent'
+                      }`}
+                    >
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${x.primary ? 'bg-dark text-dark-fg' : 'bg-tint text-brand'}`}>
+                        <Icon d={x.icon} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-heading text-[1.0625rem] font-bold leading-snug">{x.title}</span>
+                        <span className={`mt-0.5 block text-[0.9375rem] leading-snug ${x.primary ? 'text-accent-fg' : 'text-muted'}`}>{x.sub}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
-          <div className="max-w-xl">
-            <SafeVideoEmbed
-              videoUrl={settings?.hero?.mediaAttachment?.externalVideoUrl}
-              uploadedFileUrl={heroMedia?.url}
-              mimeType={heroMedia?.mimeType}
-            />
+          <div className="lg:col-span-5">
+            {heroMedia?.url || heroVideo ? (
+              <SafeVideoEmbed uploadedFileUrl={heroMedia?.url} mimeType={heroMedia?.mimeType} alt={heroMedia?.alt} videoUrl={heroVideo} title={hero.headline || t(locale, 'siteName')} locale={locale} fit="cover" />
+            ) : (
+              <section aria-labelledby="latest-title" className="rounded-xl border border-white/25 bg-white/[0.06] p-5 sm:p-6">
+                <h2 id="latest-title" className="font-heading text-xl font-bold text-dark-fg">{t(locale, 'latestAnnouncements')}</h2>
+                {announcements.length === 0 ? (
+                  <p className="mt-3 text-dark-muted">{t(locale, 'noItems')}</p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-white/15">
+                    {announcements.slice(0, 4).map((a) => (
+                      <li key={a.id}>
+                        <Link href={`${p('/procurement')}?cat=${a.category}`} className="block py-3 text-dark-fg no-underline hover:underline">
+                          <span className="block text-[0.9375rem] text-dark-muted">
+                            <time dateTime={a.publishedDate}>{formatDate(a.publishedDate, locale, 'short')}</time> · {t(locale, `cat${a.category}`)}
+                          </span>
+                          <span className="mt-0.5 line-clamp-2 block font-medium">{a.title}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={p('/procurement')} className="link-more mt-1 !text-accent">{t(locale, 'seeAll')} <span aria-hidden="true">→</span></Link>
+              </section>
+            )}
           </div>
+        </div>
+        <PlateRow className="absolute inset-x-0 bottom-0 -z-10 h-7 w-full translate-y-1/2" />
+      </section>
+
+      {/* ───── บริการตรวจ: รายการเดียวสแกนง่าย แทนการ์ด 5 ใบ ───── */}
+      <section className="section" aria-labelledby="services-title">
+        <div className="container-site grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <h2 id="services-title" className="section-title">{t(locale, 'servicesTitle')}</h2>
+            <p className="section-sub">{t(locale, 'servicesSub')}</p>
+          </div>
+          <ul className="rows lg:col-span-8">
+            {LAB_KEYS.map((k) => (
+              <li key={k}>
+                <Link href={p(`/labs/${k}`)} className="row-link !items-center">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-tint text-brand"><Icon d={LAB_ICONS[k]} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="row-title block font-heading text-lg font-bold leading-snug">{t(locale, `lab${k}`)}</span>
+                    <span className="mt-0.5 block text-[1rem] text-muted">{t(locale, `labdesc${k}`)}</span>
+                  </span>
+                  <Chevron />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* โครงการเด่น 7 โครงการ & รายงานประจำปี */}
-      <section className="mx-auto max-w-7xl px-4 py-12">
-        <h2 className="text-xl font-bold text-afrims">โครงการเด่น (Our Projects)</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projectsRes.docs.map((proj: any) => (
-            <div key={proj.id} className="rounded-xl border border-emerald-900/15 bg-white p-5 shadow-sm">
-              <span className="text-[11px] font-bold uppercase text-afrims-light">{proj.tag}</span>
-              <h3 className="mt-1 font-bold">{proj.title}</h3>
-              <p className="mt-2 text-xs text-gray-600">{proj.summary}</p>
-              {proj.externalUrl && (
-                <a
-                  href={proj.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block text-xs font-semibold text-afrims underline"
-                >
-                  ไปยังระบบงาน ↗
-                </a>
+      {/* ───── ข่าวประชาสัมพันธ์: ข่าวเด่น 1 + ข่าวรอง ───── */}
+      <section className="section bg-tint" aria-labelledby="news-title">
+        <div className="container-site">
+          <div className="flex flex-wrap items-end justify-between gap-x-4">
+            <h2 id="news-title" className="section-title">{t(locale, 'newsTitle')}</h2>
+            <Link href={p('/news')} className="link-more">{t(locale, 'seeAll')} <span aria-hidden="true">→</span></Link>
+          </div>
+          {!featured ? (
+            <p className="mt-6 text-muted">{t(locale, 'noItems')}</p>
+          ) : (
+            <div className="mt-6 grid gap-8 lg:grid-cols-12">
+              <Link href={p(`/news/${featured.id}`)} className="group block text-ink no-underline lg:col-span-7">
+                <span className="block aspect-[16/9] overflow-hidden rounded-xl bg-line">
+                  {coverOf(featured) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={coverOf(featured)!} alt="" className="h-full w-full object-cover" />
+                  )}
+                </span>
+                <time dateTime={featured.publishedDate || featured.createdAt} className="mt-4 block text-[0.9375rem] text-muted">{formatDate(featured.publishedDate || featured.createdAt, locale)}</time>
+                <span className="mt-1 block font-heading text-xl font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 sm:text-2xl">{featured.title}</span>
+                {featured.summary && <span className="mt-2 line-clamp-3 block text-[1.0625rem] text-muted">{featured.summary}</span>}
+              </Link>
+              {otherNews.length > 0 && (
+                <ul className="rows self-start lg:col-span-5">
+                  {otherNews.map((n) => (
+                    <li key={n.id}>
+                      <Link href={p(`/news/${n.id}`)} className="row-link">
+                        <span className="block h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-line">
+                          {coverOf(n) && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={coverOf(n)!} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          )}
+                        </span>
+                        <span className="min-w-0">
+                          <time dateTime={n.publishedDate || n.createdAt} className="block text-[0.9375rem] text-muted">{formatDate(n.publishedDate || n.createdAt, locale, 'short')}</time>
+                          <span className="row-title line-clamp-3 block font-heading font-bold leading-snug">{n.title}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-          ))}
+          )}
         </div>
-
-        {/* รายการประกาศจัดซื้อจัดจ้างล่าสุด */}
-        <div className="mt-12">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-afrims">ประกาศจัดซื้อจัดจ้างล่าสุด</h2>
-            <Link href={`/${locale}/procurement`} className="text-xs font-semibold text-afrims underline">
-              ดูทั้งหมดและค้นหา →
-            </Link>
-          </div>
-          <div className="mt-4 divide-y rounded-xl border bg-white">
-            {procRes.docs.map((doc: any) => (
-              <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-                <div>
-                  <div className="font-semibold">{doc.title}</div>
-                  <div className="text-xs text-gray-500">ปีงบประมาณ {doc.fiscalYear} • วงเงิน {doc.budgetAmount || '-'}</div>
-                </div>
-                <Link
-                  href={`/${locale}/procurement?q=${encodeURIComponent(doc.title)}`}
-                  className="rounded bg-afrims px-3 py-1.5 text-xs font-semibold text-white"
-                >
-                  เปิดดู / ดาวน์โหลด PDF
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* รายงานประจำปี */}
-        <div className="mt-12">
-          <h2 className="text-xl font-bold text-afrims">รายงานประจำปี (Annual Report)</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {reportsRes.docs.map((rep: any) => (
-              <div key={rep.id} className="rounded-xl border bg-white p-4 shadow-sm">
-                <span className="rounded bg-afrims px-2 py-0.5 text-xs font-bold text-afrims-goldBright">พ.ศ. {rep.tag}</span>
-                <h3 className="mt-2 text-sm font-bold">{rep.title}</h3>
-                <p className="mt-1 text-xs text-gray-600">{rep.summary}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* แถบเมนูลิงก์ไปยังเว็บไซต์ภายนอก (เพิ่ม/ลบได้จากหน้า Admin) */}
-        {extLinksRes.docs.length > 0 && (
-          <div className="mt-12 border-t pt-8">
-            <h3 className="text-sm font-bold text-afrims">หน่วยงานและเว็บไซต์ภายนอกที่เกี่ยวข้อง</h3>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {extLinksRes.docs.map((lnk: any) => (
-                <a
-                  key={lnk.id}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-emerald-900/20 bg-white px-4 py-1.5 text-xs font-semibold text-afrims hover:border-afrims-gold hover:bg-afrims-goldSoft"
-                >
-                  {lnk.label} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
-    </div>
+
+      {/* ───── รายงานประจำปี + โครงการเด่น ───── */}
+      {(reports.length > 0 || projects.length > 0) && (
+        <section className="section" aria-labelledby="reports-title">
+          <div className="container-site">
+            <div className="flex flex-wrap items-end justify-between gap-x-4">
+              <h2 id="reports-title" className="section-title">{t(locale, 'reportsTitle')}</h2>
+              <Link href={p('/reports')} className="link-more">{t(locale, 'seeAll')} <span aria-hidden="true">→</span></Link>
+            </div>
+            {reports.length > 0 && (
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {reports.map((r) => (
+                  <li key={r.id}>
+                    <Link href={p(`/reports/${r.id}`)} className="card card-link flex h-full gap-4 !p-4">
+                      <span className="block h-28 w-20 shrink-0 overflow-hidden rounded-md bg-line">
+                        {coverOf(r) && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={coverOf(r)!} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        )}
+                      </span>
+                      <span className="flex min-w-0 flex-col items-start">
+                        <span className="badge badge-accent">{t(locale, 'annualReport')} {r.tag}</span>
+                        <span className="card-title mt-2 font-heading font-bold leading-snug">{r.title}</span>
+                        <span className="mt-auto pt-2 font-heading font-medium text-brand">{t(locale, 'open')} <span aria-hidden="true">→</span></span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {projects.length > 0 && (
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {projects.map((pr) => {
+                  const ext = /^https?:\/\//i.test(pr.externalUrl || '')
+                  const content = (
+                    <>
+                      <span className="badge self-start">{pr.tag}</span>
+                      <span className="card-title mt-2 font-heading font-bold leading-snug">{pr.title}{ext && <span aria-hidden="true"> ↗</span>}</span>
+                      <span className="mt-1 line-clamp-2 text-[1rem] text-muted">{pr.summary}</span>
+                    </>
+                  )
+                  return (
+                    <li key={pr.id}>
+                      {ext ? (
+                        <a href={pr.externalUrl} target="_blank" rel="noopener noreferrer" className="card card-link flex h-full flex-col !p-4">
+                          {content}<span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                        </a>
+                      ) : (
+                        <Link href={p(`/reports/${pr.id}`)} className="card card-link flex h-full flex-col !p-4">{content}</Link>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ───── กิจกรรมที่กำลังมาถึง ───── */}
+      <section className="section bg-tint" aria-labelledby="events-title">
+        <div className="container-site grid gap-6 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <h2 id="events-title" className="section-title">{t(locale, 'eventsTitle')}</h2>
+            <Link href={p('/calendar')} className="link-more mt-1">{t(locale, 'calendar')} <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="lg:col-span-8">
+            {events.length === 0 ? (
+              <p className="text-muted">{t(locale, 'noUpcoming')}</p>
+            ) : (
+              <ul className="rows">
+                {events.map((e) => {
+                  const l = dateParts(e.eventDate, locale)
+                  const holiday = e.eventType === 'public_holiday'
+                  return (
+                    <li key={e.id} className="flex items-center gap-4 px-1 py-4 sm:px-3">
+                      <time dateTime={e.eventDate} className="date-leaf" aria-label={formatDate(e.eventDate, locale)}>
+                        <span className="font-heading text-2xl font-bold leading-none text-brand" aria-hidden="true">{l.day}</span>
+                        <span className="mt-1 text-[0.9375rem] leading-none text-muted" aria-hidden="true">{l.month}</span>
+                      </time>
+                      <p className="min-w-0 flex-1 font-medium">{e.title}</p>
+                      <span className={`badge shrink-0 ${holiday ? '!bg-danger-soft !text-danger' : ''}`}>{holiday ? t(locale, 'holiday') : t(locale, 'instEvent')}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

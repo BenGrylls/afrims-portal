@@ -1,0 +1,87 @@
+import { t, type Locale } from './i18n'
+
+export const LAB_KEYS = ['infectious', 'health', 'narcotics', 'environment', 'manual'] as const
+export type LabKey = (typeof LAB_KEYS)[number]
+
+export const LAB_ICONS: Record<LabKey, string> = {
+  infectious: 'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M12 8a4 4 0 100 8 4 4 0 000-8z',
+  health: 'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z',
+  narcotics: 'M9 3h6M10 3v5.4L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.4V3',
+  environment: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  manual: 'M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z',
+}
+
+export const PROC_CATS = ['plan', 'tor', 'invitation', 'median_price', 'winner', 'contract'] as const
+export const ABOUT_SECTIONS = ['history', 'structure', 'vision', 'culture'] as const
+export const DIVISION_SLUGS = ['admin', 'research', 'analysis', 'others'] as const
+
+export const ABOUT_KEY: Record<string, string> = {
+  history: 'aboutHistory',
+  structure: 'aboutStructure',
+  vision: 'aboutVision',
+  culture: 'aboutCulture',
+}
+export const DIV_KEY: Record<string, string> = {
+  admin: 'divAdmin',
+  research: 'divResearch',
+  analysis: 'divAnalysis',
+  others: 'divOthers',
+}
+
+export interface NavLink { label: string; href: string }
+export interface NavGroup { id: string; label: string; href?: string; children?: NavLink[] }
+
+/** โครงสร้างเมนูหลัก — ทุกรายการเป็นลิงก์จริง (มี URL, แชร์ได้, ค้นหาได้) */
+export function buildNav(locale: Locale): NavGroup[] {
+  const p = (path: string) => `/${locale}${path}`
+  return [
+    { id: 'home', label: t(locale, 'home'), href: p('') },
+    {
+      id: 'about',
+      label: t(locale, 'about'),
+      children: ABOUT_SECTIONS.map((s) => ({ label: t(locale, ABOUT_KEY[s]), href: p(`/about/${s}`) })),
+    },
+    {
+      id: 'units',
+      label: t(locale, 'units'),
+      children: [
+        ...DIVISION_SLUGS.map((s) => ({ label: t(locale, DIV_KEY[s]), href: p(`/divisions/${s}`) })),
+        { label: t(locale, 'execCurrent'), href: p('/executives/current') },
+        { label: t(locale, 'execDirectory'), href: p('/executives/directory') },
+      ],
+    },
+    {
+      id: 'labs',
+      label: t(locale, 'labs'),
+      children: LAB_KEYS.map((k) => ({ label: t(locale, `lab${k}`), href: p(`/labs/${k}`) })),
+    },
+    {
+      id: 'docs',
+      label: t(locale, 'newsDocs'),
+      children: [
+        { label: t(locale, 'news'), href: p('/news') },
+        { label: t(locale, 'reports'), href: p('/reports') },
+        { label: t(locale, 'procurement'), href: p('/procurement') },
+      ],
+    },
+    { id: 'calendar', label: t(locale, 'calendar'), href: p('/calendar') },
+    { id: 'contact', label: t(locale, 'contact'), href: p('/contact') },
+  ]
+}
+
+export function contactOf(settings: any, locale: Locale) {
+  const c = settings?.contactInfo || {}
+  const en = locale === 'en'
+  return {
+    address:
+      c.address ||
+      (en
+        ? '315/6 Rajvithi Road, Thung Phaya Thai, Ratchathewi, Bangkok 10400, Thailand'
+        : '315/6 ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400'),
+    phone: c.phone || '(66-2) 354-5309 | Fax: 0-2644-9880',
+    email: c.email || 'saraban_mod0446.23@rta.mi.th',
+    officeHours:
+      c.officeHours ||
+      (en ? 'Mon–Fri 08:30–16:30 (closed on public holidays)' : 'วันจันทร์ – วันศุกร์ เวลา 08:30 – 16:30 น. (เว้นวันหยุดราชการ)'),
+  }
+}

@@ -29,8 +29,13 @@ export const ProjectsAndReports: CollectionConfig = {
       options: [
         { label: 'โครงการเด่น (Our Projects)', value: 'project' },
         { label: 'รายงานประจำปี (Annual Report)', value: 'annual_report' },
-        { label: 'ข่าวประชาสัมพันธ์และจดหมายข่าว', value: 'news' },
+        { label: 'ข่าวประชาสัมพันธ์และกิจกรรม (แสดงที่ /news — ใส่รูปปกในช่อง “สื่อประกอบ”)', value: 'news' },
       ],
+    },
+    {
+      name: 'publishedDate',
+      label: 'วันที่เผยแพร่ (ใช้เรียงลำดับและแสดงบนข่าว — ถ้าเว้นว่างจะใช้วันที่สร้างรายการ)',
+      type: 'date',
     },
     { name: 'tag', label: 'ป้ายกำกับ / ปี พ.ศ. (เช่น RESEARCH หรือ 2568)', type: 'text', required: true },
     { name: 'title', label: 'ชื่อโครงการ / ชื่อรายงาน / หัวข้อข่าว', type: 'text', localized: true, required: true },
