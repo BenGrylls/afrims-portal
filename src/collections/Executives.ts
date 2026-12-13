@@ -5,7 +5,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const Executives: CollectionConfig = {
   slug: 'executives',
+  labels: { singular: 'ผู้บังคับบัญชา', plural: 'ผู้บังคับบัญชาและทำเนียบ' },
   admin: {
+    description: 'แสดงที่หน้า “ผู้บังคับบัญชา” และ “ทำเนียบผู้บังคับบัญชา” — เลือกประเภทรายการในฟอร์ม',
+    defaultColumns: ['fullName', 'position', 'recordType', 'orderNumber'],
+    listSearchableFields: ['fullName', 'position'],
     useAsTitle: 'fullName',
     group: 'เนื้อหาเว็บไซต์หลัก',
   },

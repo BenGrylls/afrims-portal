@@ -4,7 +4,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const CalendarEvents: CollectionConfig = {
   slug: 'calendar-events',
+  labels: { singular: 'กิจกรรม', plural: 'ปฏิทินกิจกรรม' },
   admin: {
+    description: 'แสดงที่หน้า “ปฏิทินกิจกรรม” และส่วน “กิจกรรมที่กำลังมาถึง” ในหน้าแรก',
+    defaultColumns: ['title', 'eventDate', 'eventType'],
+    listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',
   },

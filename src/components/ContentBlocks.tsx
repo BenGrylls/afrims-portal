@@ -70,6 +70,38 @@ export function ContentBlocks({ blocks, locale, title = '' }: { blocks: any[]; l
               </section>
             )
           }
+          case 'fees': {
+            const rows: any[] = Array.isArray(b.rows) ? b.rows : []
+            if (!rows.length) return null
+            return (
+              <section key={key}>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <caption className="px-4 py-3 text-left font-heading text-lg font-bold">{b.heading || t(locale, 'labFee')}</caption>
+                    <thead>
+                      <tr><th scope="col">{t(locale, 'labTest')}</th><th scope="col" className="text-right">{t(locale, 'labFee')}</th></tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r, j) => (
+                        <tr key={r.id || j}><td>{r.testItem}</td><td className="whitespace-nowrap text-right font-semibold">{r.price}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {b.note && <p className="mt-2 whitespace-pre-line text-[0.9375rem] text-muted">{b.note}</p>}
+              </section>
+            )
+          }
+          case 'button': {
+            if (!/^https?:\/\//i.test(b.url || '')) return null
+            return (
+              <p key={key}>
+                <a href={b.url} target="_blank" rel="noopener noreferrer" className={`btn ${b.style === 'outline' ? 'btn-outline' : 'btn-primary'}`}>
+                  {b.label} <span aria-hidden="true">↗</span><span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                </a>
+              </p>
+            )
+          }
           case 'pdf': {
             const f = mediaOf(b.file)
             return <PdfDocumentViewer key={key} title={b.title || f?.filename || 'PDF'} pdfDownloadUrl={f?.url} pageImageUrls={undefined} fileSize={f?.filesize} locale={locale} />

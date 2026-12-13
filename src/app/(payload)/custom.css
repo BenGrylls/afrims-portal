@@ -1,80 +1,136 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
-
+/* ───────── หลังบ้าน AFRIMS ─────────
+   โทนเดียวกับเว็บไซต์: เขียวเข้ม ทอง และพื้นหลังอุ่นอ่อน
+   ใช้ฟอนต์ที่ติดตั้งในโปรเจกต์ (ไม่เรียก Google Fonts) */
 :root {
-  --font-body: 'Prompt', 'Sarabun', 'Inter', sans-serif;
-  --afrims-navy: #0B2D1A;
-  --afrims-navy-dark: #08271A;
-  --afrims-blue: #17603A;
-  --afrims-gold: #FE9A00;
-  --afrims-gold-bright: #E5B842;
+  --afr-dark: #0B2D1A;
+  --afr-brand: #17603A;
+  --afr-brand-hover: #114D2E;
+  --afr-accent: #FE9A00;
+  --afr-page: #FAFAF5;
+  --afr-surface: #FFFFFF;
+  --afr-tint: #EEF5EF;
+  --afr-line: #D6E2D9;
+  --afr-ink: #1B2B22;
+  --afr-muted: #4A5A50;
+  --afr-head: 'Prompt', 'Sarabun', system-ui, sans-serif;
+
+  --font-body: 'Sarabun', 'Prompt', system-ui, sans-serif;
+  --theme-bg: var(--afr-page);
+  --theme-input-bg: var(--afr-surface);
+  --theme-text: var(--afr-ink);
+  --theme-elevation-0: var(--afr-page);
+  --theme-elevation-50: var(--afr-surface);
+  --theme-elevation-100: var(--afr-tint);
+  --theme-elevation-150: var(--afr-line);
+  --theme-elevation-200: #BFD0C4;
+  --theme-elevation-500: var(--afr-muted);
+  --theme-elevation-800: var(--afr-dark);
+  --theme-elevation-1000: var(--afr-dark);
 }
 
-html[data-theme='light'], :root {
-  --theme-bg: #FAFAF5;
-  --theme-input-bg: #FFFFFF;
-  --theme-text: #1E293B;
-  --theme-elevation-0: #FAFAF5;
-  --theme-elevation-50: #FFFFFF;
-  --theme-elevation-100: #EEF5EF;
-  --theme-elevation-150: #E2E8F0;
-  --theme-elevation-200: #CBD5E1;
-  --theme-elevation-500: #475569;
-  --theme-elevation-800: #0B2D1A;
-  --theme-elevation-1000: #08271A;
-}
+body { font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+h1, h2, h3, .list-header h1, .doc-header__title { font-family: var(--afr-head); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-html[data-theme='dark'] {
-  --theme-bg: #08271A;
-  --theme-input-bg: #0B2D1A;
-  --theme-text: #F1F5F9;
-  --theme-elevation-0: #08271A;
-  --theme-elevation-50: #0B2D1A;
-  --theme-elevation-100: #13335C;
-  --theme-elevation-150: #1B4275;
-  --theme-elevation-200: #255491;
-  --theme-elevation-500: #94A3B8;
-  --theme-elevation-800: #E2E8F0;
-  --theme-elevation-1000: #FFFFFF;
-}
+/* ปุ่มหลักของ Payload ให้เป็นเขียวแบรนด์ */
+.btn--style-primary { background: var(--afr-brand); border-color: var(--afr-brand); color: #fff; font-weight: 600; }
+.btn--style-primary:hover:not(:disabled) { background: var(--afr-brand-hover); border-color: var(--afr-brand-hover); }
+.field-label { font-weight: 600; }
+.template-minimal { background: var(--afr-tint); }
 
-body { font-family: var(--font-body); }
-.app-header { border-bottom: 2px solid var(--afrims-gold); }
-.nav {
-  background: linear-gradient(180deg, var(--afrims-navy) 0%, var(--afrims-navy-dark) 100%);
-  border-right: 3px solid var(--afrims-gold);
-  color: #F1F5F9;
-}
-.nav a, .nav__link, .nav-group__toggle, .nav button { color: #E2E8F0; border-radius: 8px; }
-.nav a:hover, .nav__link:hover { background-color: rgba(29, 99, 184, 0.35); color: #FFFFFF; }
-.nav__link--active, .nav a.active {
-  background-color: rgba(197, 155, 39, 0.22);
-  border-left: 3px solid var(--afrims-gold-bright);
-  color: var(--afrims-gold-bright);
-  font-weight: 600;
-}
-.nav-group__label { color: var(--afrims-gold-bright); font-weight: 700; }
-.btn--style-primary { background-color: var(--afrims-blue); color: #FFFFFF; border: 1px solid var(--afrims-blue); font-weight: 600; border-radius: 10px; }
-.btn--style-primary:hover:not(:disabled) { background-color: var(--afrims-navy); border-color: var(--afrims-gold); }
-.card { border: 1px solid var(--theme-elevation-150); border-radius: 12px; transition: all 0.15s ease; }
-.card:hover { border-color: var(--afrims-gold); transform: translateY(-2px); }
-.login { background: linear-gradient(135deg, #08271A 0%, #0B2D1A 55%, #17603A 100%); }
-.afrims-welcome-banner {
-  background: linear-gradient(135deg, #08271A 0%, #0B2D1A 60%, #17603A 100%);
-  border: 1px solid rgba(197, 155, 39, 0.5);
-  border-bottom: 3px solid var(--afrims-gold);
-  border-radius: 14px;
-  padding: 22px 26px;
-  margin-bottom: 24px;
-  color: #FFFFFF;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.afrims-welcome-banner__badge { background: rgba(197, 155, 39, 0.25); border: 1px solid var(--afrims-gold-bright); color: var(--afrims-gold-bright); font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-.afrims-welcome-banner__title { margin: 8px 0 4px; font-size: 1.3rem; font-weight: 700; color: #FFFFFF; }
-.afrims-welcome-banner__desc { margin: 0; font-size: 0.88rem; color: #E2E8F0; }
-.afrims-welcome-banner__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.afrims-btn-gold { background: var(--afrims-gold); color: #08271A; font-weight: 700; font-size: 0.84rem; padding: 9px 16px; border-radius: 10px; text-decoration: none; }
-.afrims-btn-outline { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.35); color: #FFFFFF; font-weight: 600; font-size: 0.84rem; padding: 9px 16px; border-radius: 10px; text-decoration: none; }
+/* ── โลโก้หน้าเข้าสู่ระบบ ── */
+.afrims-admin-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.afrims-admin-logo__title { font-family: var(--afr-head); font-weight: 700; font-size: 1.1rem; line-height: 1.3; color: var(--afr-ink); }
+.afrims-admin-logo__sub { font-size: 0.9rem; color: var(--afr-muted); }
+
+/* ── แถบเมนูด้านข้าง ── */
+.afrims-nav { background: var(--afr-dark); color: #E8F0EA; border-right: 0; }
+.afrims-nav .nav__scroll { background: transparent; }
+.afrims-nav__wrap { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px 12px; min-height: 100%; }
+.afrims-nav__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.afrims-nav__home,
+.afrims-nav__link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px; border-radius: 10px; color: #E8F0EA; text-decoration: none; font-size: 0.97rem; line-height: 1.35; border-left: 3px solid transparent; }
+.afrims-nav__home { font-family: var(--afr-head); font-weight: 600; flex: 1; }
+.afrims-nav__link svg, .afrims-nav__home svg { flex: none; opacity: 0.85; }
+.afrims-nav__home:hover, .afrims-nav__link:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.afrims-nav [aria-current='page'] { background: rgba(255, 255, 255, 0.13); border-left-color: var(--afr-accent); color: #fff; font-weight: 600; }
+.afrims-nav :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.afrims-nav__group { margin-top: 8px; align-self: stretch; width: 100%; }
+.afrims-nav__label { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 6px 12px; min-height: 36px; border-radius: 8px; cursor: pointer; list-style: none; font-family: var(--afr-head); font-size: 0.88rem; font-weight: 600; color: #C9D8CE; }
+.afrims-nav__label::-webkit-details-marker { display: none; }
+.afrims-nav__label::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.afrims-nav__group[open] > .afrims-nav__label::after { transform: rotate(-135deg) translateY(-2px); }
+.afrims-nav__label:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.afrims-nav__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.afrims-nav__empty { margin: 16px 12px; color: #C9D8CE; font-size: 0.95rem; }
+.afrims-nav__close { display: none; min-width: 44px; min-height: 44px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+.afrims-nav__foot { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.18); display: grid; gap: 10px; }
+.afrims-nav__view { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--afr-accent); color: var(--afr-accent); font-weight: 600; text-decoration: none; justify-content: center; }
+.afrims-nav__view:hover { background: var(--afr-accent); color: var(--afr-dark); }
+.afrims-nav__user { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.afrims-nav__account { display: grid; min-width: 0; padding: 6px 12px; color: #fff; text-decoration: none; border-radius: 10px; }
+.afrims-nav__account:hover { background: rgba(255, 255, 255, 0.09); }
+.afrims-nav__name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afrims-nav__role { font-size: 0.85rem; color: #C9D8CE; }
+.afrims-nav .nav__log-out { color: #E8F0EA; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.afrims-nav .nav__log-out .stroke { stroke: currentColor; }
+@media (pointer: coarse) { .afrims-nav__link, .afrims-nav__home { min-height: 44px; } }
+@media (max-width: 1024px) { .afrims-nav__close { display: inline-flex; align-items: center; justify-content: center; } }
+
+/* ── หน้าแรกหลังบ้าน ── */
+.afrims-dash { padding-block: 28px 56px; }
+.afrims-dash h1 { margin: 4px 0 0; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; color: var(--afr-ink); }
+.afrims-dash h2 { margin: 0 0 12px; font-size: 1.2rem; font-weight: 700; padding-left: 12px; border-left: 4px solid var(--afr-accent); }
+.afrims-dash h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--afr-brand); }
+.afrims-dash section + section { margin-top: 32px; }
+.afrims-dash a { color: var(--afr-brand); }
+.afrims-dash__head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.afrims-dash__hello { margin: 0; color: var(--afr-muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.afrims-dash__role { display: inline-block; padding: 0 10px; border-radius: 999px; background: var(--afr-tint); color: var(--afr-brand); font-size: 0.9rem; font-weight: 600; }
+.afrims-dash__lead { margin: -4px 0 16px; color: var(--afr-muted); max-width: 56ch; text-wrap: balance; }
+.afrims-dash__grid { display: grid; gap: 40px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+@media (max-width: 1100px) { .afrims-dash__grid { grid-template-columns: minmax(0, 1fr); } }
+
+.afrims-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 2px solid var(--afr-brand); background: var(--afr-brand); color: #fff !important; font-family: var(--afr-head); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.afrims-btn:hover { background: var(--afr-brand-hover); border-color: var(--afr-brand-hover); }
+.afrims-btn--ghost { background: transparent; color: var(--afr-brand) !important; }
+.afrims-btn--ghost:hover { background: var(--afr-tint); }
+.afrims-btn--sm { min-height: 40px; padding: 0 14px; font-size: 0.93rem; }
+
+.afrims-callout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 24px; padding: 12px 16px; border-radius: 12px; background: #FFF4DB; border: 1px solid #E8C77A; color: #5C3D00; }
+.afrims-callout a { color: #5C3D00; font-weight: 700; }
+.afrims-empty { padding: 16px; border-radius: 12px; background: var(--afr-tint); }
+
+/* งานที่ทำบ่อย — แถวเดียวต่อหนึ่งงาน ไม่ใช่การ์ดซ้ำ ๆ */
+.afrims-tasks, .afrims-recent, .afrims-audit, .afrims-map ul { list-style: none; margin: 0; padding: 0; }
+.afrims-tasks { border: 1px solid var(--afr-line); border-radius: 14px; background: var(--afr-surface); overflow: hidden; }
+.afrims-tasks li + li { border-top: 1px solid var(--afr-line); }
+.afrims-task { display: flex; gap: 14px; align-items: center; padding: 14px 16px; text-decoration: none; color: var(--afr-ink) !important; min-height: 64px; }
+.afrims-task:hover { background: var(--afr-tint); }
+.afrims-task__mark { flex: none; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 10px; background: var(--afr-brand); color: #fff; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.afrims-task__text { display: grid; gap: 2px; }
+.afrims-task__label { font-family: var(--afr-head); font-weight: 600; }
+.afrims-task__hint { font-size: 0.92rem; color: var(--afr-muted); }
+.afrims-task:focus-visible, .afrims-recent__link:focus-visible { outline-offset: -3px; }
+
+.afrims-recent li + li { border-top: 1px solid var(--afr-line); }
+.afrims-recent__link { display: grid; gap: 0; padding: 10px 4px; text-decoration: none; color: var(--afr-ink) !important; }
+.afrims-recent__link:hover .afrims-recent__title { text-decoration: underline; }
+.afrims-recent__title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afrims-recent__meta { font-size: 0.88rem; color: var(--afr-muted); }
+
+/* แผนที่หน้าเว็บ → จุดแก้ไข */
+.afrims-map { margin-top: 20px; }
+.afrims-map__row { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--afr-line); }
+.afrims-map__page { display: grid; gap: 2px; }
+.afrims-map__name { font-family: var(--afr-head); font-weight: 600; }
+.afrims-map__view { font-size: 0.9rem; }
+.afrims-map__what { margin: 0; color: var(--afr-muted); font-size: 0.95rem; }
+@media (max-width: 720px) { .afrims-map__row { grid-template-columns: minmax(0, 1fr); } .afrims-map__row .afrims-btn { justify-self: start; } }
+
+.afrims-audit li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--afr-line); font-size: 0.93rem; }
+.afrims-audit__who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.afrims-audit__when { color: var(--afr-muted); white-space: nowrap; }
+@media (max-width: 720px) { .afrims-audit li { grid-template-columns: minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

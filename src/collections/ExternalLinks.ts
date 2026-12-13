@@ -4,7 +4,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const ExternalLinks: CollectionConfig = {
   slug: 'external-links',
+  labels: { singular: 'ลิงก์', plural: 'ลิงก์หน่วยงานที่เกี่ยวข้อง' },
   admin: {
+    description: 'แสดงท้ายเว็บไซต์ในหัวข้อ “หน่วยงานที่เกี่ยวข้อง” เรียงตามลำดับที่กำหนด',
+    defaultColumns: ['label', 'url', 'sortOrder'],
+    listSearchableFields: ['label'],
     useAsTitle: 'label',
     group: 'เนื้อหาเว็บไซต์หลัก',
   },

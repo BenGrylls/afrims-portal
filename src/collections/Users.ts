@@ -4,12 +4,16 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'ผู้ใช้งาน', plural: 'ผู้ใช้งาน' },
   auth: {
     tokenExpiration: 1800, // Auto-logout ภายใน 30 นาที
     maxLoginAttempts: 5,   // ล็อกบัญชีเมื่อรหัสผิดเกิน 5 ครั้ง
     lockTime: 900 * 1000,
   },
   admin: {
+    description: 'บัญชีเจ้าหน้าที่ที่เข้าหลังบ้านได้ พร้อมกำหนดสิทธิ์ว่าแต่ละคนแก้เมนูใดได้',
+    defaultColumns: ['fullName', 'email', 'role', 'updatedAt'],
+    listSearchableFields: ['fullName', 'email'],
     useAsTitle: 'fullName',
     group: 'ผู้ใช้งานและความปลอดภัย',
   },

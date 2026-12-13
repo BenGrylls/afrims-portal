@@ -2,13 +2,10 @@ import React from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getPayloadClient, mediaOf } from '@/lib/data'
+import { getPayloadClient } from '@/lib/data'
 import { t, toLocale } from '@/lib/i18n'
-import { LAB_KEYS, type LabKey } from '@/lib/site'
+import { LAB_KEYS, LAB_KIND_ICONS, type LabKey } from '@/lib/site'
 import { PageHeader, PageBody } from '@/components/PageHeader'
-import { Rich } from '@/components/Rich'
-import { SafeVideoEmbed } from '@/components/SafeVideoEmbed'
-import { PdfDocumentViewer } from '@/components/PdfDocumentViewer'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,35 +15,49 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return (LAB_KEYS as readonly string[]).includes(category) ? { title: t(l, `lab${category}`), description: t(l, `labdesc${category}`) } : {}
 }
 
-export default async function LabCategoryPage({ params }: { params: Promise<{ locale: string; category: string }> }) {
+const Chevron = ({ external }: { external?: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted">
+    {external ? <path d="M7 17L17 7M8 7h9v9" /> : <path d="M9 6l6 6-6 6" />}
+  </svg>
+)
+
+export default async function LabCategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; category: string }>
+  searchParams: Promise<{ q?: string }>
+}) {
   const { locale: l, category } = await params
   const locale = toLocale(l)
   if (!(LAB_KEYS as readonly string[]).includes(category)) notFound()
   const key = category as LabKey
+  const q = ((await searchParams).q || '').trim().slice(0, 100)
 
   const payload = await getPayloadClient()
   const res = await payload.find({
     collection: 'lab-articles',
-    where: { subPageCategory: { equals: key } },
-    sort: 'createdAt',
+    where: { and: [{ subPageCategory: { equals: key } }, ...(q ? [{ title: { like: q } }] : [])] },
+    sort: '-createdAt',
     limit: 100,
     locale,
-    depth: 1,
+    depth: 0,
   })
+  const base = `/${locale}/labs/${key}`
 
   return (
     <>
       <PageHeader locale={locale} title={t(locale, `lab${key}`)} lead={t(locale, `labdesc${key}`)} crumbs={[{ label: t(locale, 'labs') }, { label: t(locale, `lab${key}`) }]} />
       <PageBody>
-        {/* สลับหมวดบริการ — ลิงก์จริง ไม่ใช่ state */}
-        <nav aria-label={t(locale, 'labs')} className="mb-8">
-          <ul className="flex flex-wrap gap-2">
+        {/* สลับหมวดบริการ — ลิงก์จริง แท็บเลื่อนแนวนอนบนมือถือ */}
+        <nav aria-label={t(locale, 'labs')} className="-mx-4 sm:mx-0">
+          <ul className="scroll-x flex gap-2 px-4 pb-1 sm:flex-wrap sm:px-0">
             {LAB_KEYS.map((k) => (
-              <li key={k}>
+              <li key={k} className="shrink-0">
                 <Link
                   href={`/${locale}/labs/${k}`}
                   aria-current={k === key ? 'page' : undefined}
-                  className="btn btn-sm btn-outline aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg"
+                  className="btn btn-sm btn-outline whitespace-nowrap aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg"
                 >
                   {t(locale, `lab${k}`)}
                 </Link>
@@ -55,56 +66,53 @@ export default async function LabCategoryPage({ params }: { params: Promise<{ lo
           </ul>
         </nav>
 
-        {res.docs.length === 0 && <p className="text-muted">{t(locale, 'noItems')}</p>}
+        <form method="get" action={base} role="search" className="mt-5 flex flex-wrap items-end gap-3">
+          <div className="min-w-[14rem] flex-1 sm:max-w-md">
+            <label htmlFor="lab-q" className="mb-1 block text-[0.9375rem] font-semibold">{t(locale, 'labSearch')}</label>
+            <input id="lab-q" type="search" name="q" defaultValue={q} className="input" />
+          </div>
+          <button type="submit" className="btn btn-primary">{t(locale, 'search')}</button>
+          {q && <Link href={base} className="link-more">{t(locale, 'clearFilters')}</Link>}
+        </form>
 
-        <div className="space-y-8">
-          {res.docs.map((item: any) => {
-            const media = mediaOf(item.mediaAttachment?.uploadedMedia)
-            const pdf = mediaOf(item.pdfDocument)
-            const fees: any[] = Array.isArray(item.feeRates) ? item.feeRates : []
-            return (
-              <article key={item.id} className="card">
-                {item.department && <p className="badge">{item.department}</p>}
-                <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
-                {item.summary && <p className="mt-2 text-lg text-muted">{item.summary}</p>}
+        <p className="mt-5 text-muted" role="status">{t(locale, 'results', { n: res.totalDocs })}</p>
 
-                {item.detailsText && (
-                  <div className="mt-5">
-                    <h3 className="text-lg font-bold">{t(locale, 'labDetails')}</h3>
-                    <p className="mt-2 max-w-[46rem] whitespace-pre-line leading-[1.85]">{item.detailsText}</p>
-                  </div>
-                )}
-
-                <div className="mt-4"><Rich data={item.content} /></div>
-
-                {fees.length > 0 && (
-                  <div className="table-wrap mt-6">
-                    <table className="data-table">
-                      <caption className="px-4 py-3 text-left font-heading text-lg font-bold">{t(locale, 'labFee')}</caption>
-                      <thead>
-                        <tr><th scope="col">{t(locale, 'labTest')}</th><th scope="col" className="text-right">{t(locale, 'labFee')}</th></tr>
-                      </thead>
-                      <tbody>
-                        {fees.map((f, i) => (
-                          <tr key={f.id || i}><td>{f.testItem}</td><td className="whitespace-nowrap text-right font-semibold">{f.price}</td></tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                <SafeVideoEmbed uploadedFileUrl={media?.url} mimeType={media?.mimeType} alt={media?.alt} videoUrl={item.mediaAttachment?.externalVideoUrl} title={item.title} locale={locale} />
-                <PdfDocumentViewer title={item.title} pdfDownloadUrl={pdf?.url} pageImageUrls={item.renderedPdfPageUrls} fileSize={pdf?.filesize} locale={locale} />
-
-                {/^https?:\/\//i.test(item.externalLink || '') && (
-                  <a href={item.externalLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-3">
-                    {t(locale, 'externalLink')} <span aria-hidden="true">↗</span><span className="sr-only"> {t(locale, 'opensNewTab')}</span>
-                  </a>
-                )}
-              </article>
-            )
-          })}
-        </div>
+        {res.docs.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-dashed border-line p-8 text-center font-medium">{t(locale, q ? 'noResults' : 'noItems')}</p>
+        ) : (
+          <ul className="rows mt-1">
+            {res.docs.map((it: any) => {
+              const kind = it.kind || 'service'
+              const ext = kind === 'link' && /^https?:\/\//i.test(it.externalLink || '')
+              const inner = (
+                <>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-tint text-brand">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LAB_KIND_ICONS[kind] || LAB_KIND_ICONS.service} /></svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="badge">{t(locale, `labKind${kind}`)}</span>
+                      {it.department && <span className="text-[0.9375rem] text-muted">{it.department}</span>}
+                    </span>
+                    <span className="row-title mt-1 block font-heading text-lg font-bold leading-snug">{it.title}</span>
+                    {it.summary && <span className="mt-0.5 line-clamp-2 block text-[1rem] text-muted">{it.summary}</span>}
+                    {ext && <span className="sr-only"> {t(locale, 'opensNewTab')}</span>}
+                  </span>
+                  <Chevron external={ext} />
+                </>
+              )
+              return (
+                <li key={it.id}>
+                  {ext ? (
+                    <a href={it.externalLink} target="_blank" rel="noopener noreferrer" className="row-link !items-center">{inner}</a>
+                  ) : (
+                    <Link href={`${base}/${it.id}`} className="row-link !items-center">{inner}</Link>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </PageBody>
     </>
   )

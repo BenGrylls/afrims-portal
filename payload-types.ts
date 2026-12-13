@@ -140,6 +140,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * บัญชีเจ้าหน้าที่ที่เข้าหลังบ้านได้ พร้อมกำหนดสิทธิ์ว่าแต่ละคนแก้เมนูใดได้
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -186,6 +188,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * รูปภาพ วิดีโอ และ PDF ที่อัปโหลดไว้ เลือกนำไปใช้ซ้ำได้ในทุกหน้าของเว็บไซต์
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -211,9 +215,120 @@ export interface Media {
 export interface LabArticle {
   id: number;
   subPageCategory: 'infectious' | 'health' | 'narcotics' | 'environment' | 'manual';
+  kind: 'service' | 'price' | 'procedure' | 'video' | 'link';
   title: string;
   department?: string | null;
   summary?: string | null;
+  pdfDocument?: (number | null) | Media;
+  renderedPdfPageUrls?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  externalLink?: string | null;
+  /**
+   * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
+   */
+  contentBlocks?:
+    | (
+        | {
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            image: number | Media;
+            caption?: string | null;
+            size?: ('full' | 'medium' | 'small') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
+            columns?: ('2' | '3' | '4') | null;
+            images?:
+              | {
+                  image: number | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
+          }
+        | {
+            mediaAttachment?: {
+              uploadedMedia?: (number | null) | Media;
+              externalVideoUrl?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'media';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  yearTitle: string;
+                  detail: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            heading?: string | null;
+            rows?:
+              | {
+                  testItem: string;
+                  price: string;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fees';
+          }
+        | {
+            label: string;
+            url: string;
+            style?: ('primary' | 'outline') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'button';
+          }
+        | {
+            title?: string | null;
+            file: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pdf';
+          }
+      )[]
+    | null;
   detailsText?: string | null;
   content?: {
     root: {
@@ -241,21 +356,12 @@ export interface LabArticle {
     uploadedMedia?: (number | null) | Media;
     externalVideoUrl?: string | null;
   };
-  pdfDocument?: (number | null) | Media;
-  renderedPdfPageUrls?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  externalLink?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * แสดงที่หน้า “ประกาศจัดซื้อจัดจ้าง” เฉพาะรายการที่ตั้งสถานะเป็น “เผยแพร่”
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "procurements".
  */
@@ -283,6 +389,8 @@ export interface Procurement {
   createdAt: string;
 }
 /**
+ * แสดงที่หน้า “ผู้บังคับบัญชา” และ “ทำเนียบผู้บังคับบัญชา” — เลือกประเภทรายการในฟอร์ม
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "executives".
  */
@@ -301,6 +409,8 @@ export interface Executive {
   createdAt: string;
 }
 /**
+ * แสดงที่หน้า กองอำนวยการ กองวิจัย กองวิเคราะห์ และหน่วยงานอื่น ๆ
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "divisions".
  */
@@ -350,11 +460,16 @@ export interface Division {
   createdAt: string;
 }
 /**
+ * ข่าวประชาสัมพันธ์ รายงานประจำปี และโครงการเด่น — เลือกประเภทในช่องแรกของฟอร์ม
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects-and-reports".
  */
 export interface ProjectsAndReport {
   id: number;
+  /**
+   * เลือกให้ตรงกับที่จะลง — ข่าว: แสดงที่หน้า “ข่าวประชาสัมพันธ์” | รายงานประจำปี และ โครงการเด่น: แสดงที่หน้า “รายงานและโครงการ”
+   */
   itemType: 'project' | 'annual_report' | 'news';
   publishedDate?: string | null;
   tag: string;
@@ -394,6 +509,8 @@ export interface ProjectsAndReport {
   createdAt: string;
 }
 /**
+ * แสดงท้ายเว็บไซต์ในหัวข้อ “หน่วยงานที่เกี่ยวข้อง” เรียงตามลำดับที่กำหนด
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "external-links".
  */
@@ -406,6 +523,8 @@ export interface ExternalLink {
   createdAt: string;
 }
 /**
+ * แสดงที่หน้า “ปฏิทินกิจกรรม” และส่วน “กิจกรรมที่กำลังมาถึง” ในหน้าแรก
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "calendar-events".
  */
@@ -420,6 +539,8 @@ export interface CalendarEvent {
   createdAt: string;
 }
 /**
+ * ประวัติว่าใครแก้ไขอะไรเมื่อไร (ดูอย่างเดียว แก้หรือลบไม่ได้)
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
  */
@@ -590,9 +711,105 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface LabArticlesSelect<T extends boolean = true> {
   subPageCategory?: T;
+  kind?: T;
   title?: T;
   department?: T;
   summary?: T;
+  pdfDocument?: T;
+  renderedPdfPageUrls?: T;
+  externalLink?: T;
+  contentBlocks?:
+    | T
+    | {
+        text?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+        image?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              size?: T;
+              id?: T;
+              blockName?: T;
+            };
+        gallery?:
+          | T
+          | {
+              columns?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        media?:
+          | T
+          | {
+              mediaAttachment?:
+                | T
+                | {
+                    uploadedMedia?: T;
+                    externalVideoUrl?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        timeline?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    yearTitle?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        fees?:
+          | T
+          | {
+              heading?: T;
+              rows?:
+                | T
+                | {
+                    testItem?: T;
+                    price?: T;
+                    id?: T;
+                  };
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        button?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pdf?:
+          | T
+          | {
+              title?: T;
+              file?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   detailsText?: T;
   content?: T;
   feeRates?:
@@ -608,9 +825,6 @@ export interface LabArticlesSelect<T extends boolean = true> {
         uploadedMedia?: T;
         externalVideoUrl?: T;
       };
-  pdfDocument?: T;
-  renderedPdfPageUrls?: T;
-  externalLink?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -901,6 +1115,28 @@ export interface AboutPage {
               blockType: 'timeline';
             }
           | {
+              heading?: string | null;
+              rows?:
+                | {
+                    testItem: string;
+                    price: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              note?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'fees';
+            }
+          | {
+              label: string;
+              url: string;
+              style?: ('primary' | 'outline') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'button';
+            }
+          | {
               title?: string | null;
               file: number | Media;
               id?: string | null;
@@ -1007,6 +1243,28 @@ export interface AboutPage {
               blockType: 'timeline';
             }
           | {
+              heading?: string | null;
+              rows?:
+                | {
+                    testItem: string;
+                    price: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              note?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'fees';
+            }
+          | {
+              label: string;
+              url: string;
+              style?: ('primary' | 'outline') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'button';
+            }
+          | {
               title?: string | null;
               file: number | Media;
               id?: string | null;
@@ -1090,6 +1348,28 @@ export interface AboutPage {
               id?: string | null;
               blockName?: string | null;
               blockType: 'timeline';
+            }
+          | {
+              heading?: string | null;
+              rows?:
+                | {
+                    testItem: string;
+                    price: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              note?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'fees';
+            }
+          | {
+              label: string;
+              url: string;
+              style?: ('primary' | 'outline') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'button';
             }
           | {
               title?: string | null;
@@ -1191,6 +1471,28 @@ export interface AboutPage {
               id?: string | null;
               blockName?: string | null;
               blockType: 'timeline';
+            }
+          | {
+              heading?: string | null;
+              rows?:
+                | {
+                    testItem: string;
+                    price: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              note?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'fees';
+            }
+          | {
+              label: string;
+              url: string;
+              style?: ('primary' | 'outline') | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'button';
             }
           | {
               title?: string | null;
@@ -1348,6 +1650,30 @@ export interface AboutPagesSelect<T extends boolean = true> {
                     id?: T;
                     blockName?: T;
                   };
+              fees?:
+                | T
+                | {
+                    heading?: T;
+                    rows?:
+                      | T
+                      | {
+                          testItem?: T;
+                          price?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              button?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    style?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
               pdf?:
                 | T
                 | {
@@ -1435,6 +1761,30 @@ export interface AboutPagesSelect<T extends boolean = true> {
                     id?: T;
                     blockName?: T;
                   };
+              fees?:
+                | T
+                | {
+                    heading?: T;
+                    rows?:
+                      | T
+                      | {
+                          testItem?: T;
+                          price?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              button?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    style?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
               pdf?:
                 | T
                 | {
@@ -1515,6 +1865,30 @@ export interface AboutPagesSelect<T extends boolean = true> {
                     id?: T;
                     blockName?: T;
                   };
+              fees?:
+                | T
+                | {
+                    heading?: T;
+                    rows?:
+                      | T
+                      | {
+                          testItem?: T;
+                          price?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              button?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    style?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
               pdf?:
                 | T
                 | {
@@ -1592,6 +1966,30 @@ export interface AboutPagesSelect<T extends boolean = true> {
                           detail?: T;
                           id?: T;
                         };
+                    id?: T;
+                    blockName?: T;
+                  };
+              fees?:
+                | T
+                | {
+                    heading?: T;
+                    rows?:
+                      | T
+                      | {
+                          testItem?: T;
+                          price?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              button?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    style?: T;
                     id?: T;
                     blockName?: T;
                   };

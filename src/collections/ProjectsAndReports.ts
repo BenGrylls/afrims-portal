@@ -5,7 +5,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const ProjectsAndReports: CollectionConfig = {
   slug: 'projects-and-reports',
+  labels: { singular: 'ข่าว รายงาน หรือโครงการ', plural: 'ข่าว รายงาน และโครงการ' },
   admin: {
+    description: 'ข่าวประชาสัมพันธ์ รายงานประจำปี และโครงการเด่น — เลือกประเภทในช่องแรกของฟอร์ม',
+    defaultColumns: ['title', 'itemType', 'tag', 'publishedDate', 'updatedAt'],
+    listSearchableFields: ['title', 'tag'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',
   },
@@ -21,15 +25,23 @@ export const ProjectsAndReports: CollectionConfig = {
   },
   fields: [
     {
+      name: 'itemTypePrefill',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/PrefillItemType#PrefillItemType' } },
+    },
+    {
       name: 'itemType',
       label: 'ประเภทข้อมูล',
       type: 'select',
       required: true,
       defaultValue: 'project',
+      admin: {
+        description: 'เลือกให้ตรงกับที่จะลง — ข่าว: แสดงที่หน้า “ข่าวประชาสัมพันธ์” | รายงานประจำปี และ โครงการเด่น: แสดงที่หน้า “รายงานและโครงการ”',
+      },
       options: [
-        { label: 'โครงการเด่น (Our Projects)', value: 'project' },
-        { label: 'รายงานประจำปี (Annual Report)', value: 'annual_report' },
-        { label: 'ข่าวประชาสัมพันธ์และกิจกรรม (แสดงที่ /news — ใส่รูปปกในช่อง “สื่อประกอบ”)', value: 'news' },
+        { label: 'โครงการเด่น', value: 'project' },
+        { label: 'รายงานประจำปี', value: 'annual_report' },
+        { label: 'ข่าวประชาสัมพันธ์และกิจกรรม', value: 'news' },
       ],
     },
     {
@@ -49,6 +61,6 @@ export const ProjectsAndReports: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
     },
-    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true } },
+    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true, hidden: true } },
   ],
 }

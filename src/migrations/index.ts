@@ -1,5 +1,6 @@
 import * as migration_20261211_013542 from './20261211_013542';
-import * as migration_20261211_121430 from './20261211_121430';
+import * as migration_20261211_124312_about_blocks from './20261211_124312_about_blocks';
+import * as migration_20261212_065416_lab_services from './20261212_065416_lab_services';
 
 export const migrations = [
   {
@@ -8,8 +9,13 @@ export const migrations = [
     name: '20261211_013542',
   },
   {
-    up: migration_20261211_121430.up,
-    down: migration_20261211_121430.down,
-    name: '20261211_121430'
+    up: migration_20261211_124312_about_blocks.up,
+    down: migration_20261211_124312_about_blocks.down,
+    name: '20261211_124312_about_blocks',
+  },
+  {
+    up: migration_20261212_065416_lab_services.up,
+    down: migration_20261212_065416_lab_services.down,
+    name: '20261212_065416_lab_services'
   },
 ];

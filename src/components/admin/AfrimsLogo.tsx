@@ -1,23 +1,16 @@
 import React from 'react'
 
-export const AfrimsLogo: React.FC = () => {
-  return (
-    <div className="afrims-admin-logo">
-      <div className="afrims-admin-logo__emblem">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M32 6L12 15v16c0 14.2 8.5 27.3 20 30.8C43.5 58.3 52 45.2 52 31V15L32 6z"
-            fill="#081c0f"
-            stroke="#d4a017"
-            strokeWidth="3.5"
-          />
-          <path d="M32 19v24M20 31h24" stroke="#facc15" strokeWidth="4.5" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div className="afrims-admin-logo__text">
-        <div className="afrims-admin-logo__title">สถาบันวิจัยวิทยาศาสตร์การแพทย์ทหาร</div>
-        <div className="afrims-admin-logo__sub">AFRIMS Online Admin CMS</div>
-      </div>
+/** โลโก้หน้าเข้าสู่ระบบ */
+export const AfrimsLogo: React.FC = () => (
+  <div className="afrims-admin-logo">
+    <svg width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="ตราสถาบัน" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="64" height="64" rx="14" fill="#0B2D1A" />
+      <path d="M32 10L14 18v14c0 12.5 7.7 24.1 18 27 10.3-2.9 18-14.5 18-27V18L32 10z" fill="#17603A" stroke="#FE9A00" strokeWidth="3" />
+      <path d="M32 21v20M22 31h20" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+    <div className="afrims-admin-logo__text">
+      <div className="afrims-admin-logo__title">สถาบันวิจัยวิทยาศาสตร์การแพทย์ทหาร</div>
+      <div className="afrims-admin-logo__sub">ระบบจัดการเว็บไซต์ (หลังบ้าน)</div>
     </div>
-  )
-}
+  </div>
+)

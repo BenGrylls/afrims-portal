@@ -3,7 +3,11 @@ import { hasModulePermission } from '../lib/rbac'
 
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
+  labels: { singular: 'บันทึก', plural: 'บันทึกการใช้งาน' },
   admin: {
+    description: 'ประวัติว่าใครแก้ไขอะไรเมื่อไร (ดูอย่างเดียว แก้หรือลบไม่ได้)',
+    defaultColumns: ['createdAt', 'actorEmail', 'action', 'module', 'targetTitle'],
+    listSearchableFields: ['actorEmail', 'targetTitle'],
     useAsTitle: 'targetTitle',
     group: 'ผู้ใช้งานและความปลอดภัย',
   },

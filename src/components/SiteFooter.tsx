@@ -3,17 +3,7 @@ import Link from 'next/link'
 import { Logo } from './Logo'
 import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
 import { t, type Locale } from '@/lib/i18n'
-import { contactOf } from '@/lib/site'
-
-/** เบอร์โทรเป็นลิงก์กดโทรได้ เฉพาะเมื่อข้อความก่อนเครื่องหมาย | เป็นเบอร์ที่อ่านได้ชัดเจน (กัน CMS ใส่รูปแบบอื่น) */
-function telHref(phone: string): string | null {
-  const first = phone.split('|')[0]
-  const digits = first.replace(/\D/g, '')
-  if (digits.length < 9 || digits.length > 12) return null
-  if (digits.startsWith('66')) return `tel:+${digits}`
-  if (digits.startsWith('0')) return `tel:+66${digits.slice(1)}`
-  return null
-}
+import { contactOf, telHref } from '@/lib/site'
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const settings = await getSettings(locale)

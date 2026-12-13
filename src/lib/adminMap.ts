@@ -1,0 +1,171 @@
+import type { ModuleKey } from './rbac'
+
+/**
+ * แผนผังเมนูหลังบ้าน — จัดตาม "งานที่เจ้าหน้าที่ต้องทำ" ไม่ใช่ตามชื่อตารางในฐานข้อมูล
+ * ใช้ร่วมกันระหว่างแถบเมนูด้านข้าง (AdminNav) และหน้าแรกของ Admin (AdminDashboard)
+ */
+export type AdminModule = ModuleKey | 'any'
+
+export type IconName =
+  | 'home' | 'news' | 'doc' | 'calendar' | 'report' | 'flask' | 'people' | 'building'
+  | 'info' | 'link' | 'settings' | 'image' | 'shield' | 'history'
+
+export const ICON_PATHS: Record<IconName, string> = {
+  home: 'M3 11l9-8 9 8M5 10v10h14V10',
+  news: 'M4 5h13a1 1 0 011 1v13H6a2 2 0 01-2-2zM18 9h2v8a2 2 0 01-2 2M8 9h6M8 13h6',
+  doc: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h6',
+  calendar: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+  report: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',
+  flask: 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3',
+  people: 'M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6M20 20v-1a3 3 0 00-2-2.8M16 5.2a3 3 0 010 5.6',
+  building: 'M4 21V5l8-2 8 2v16M9 21v-4h6v4M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+  settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+  image: 'M4 5h16v14H4zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3M4 17l5-5 4 4 3-3 4 4',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  history: 'M12 7v5l3 2M21 12a9 9 0 11-3-6.7M21 4v5h-5',
+}
+
+export interface AdminItem {
+  id: string
+  label: string
+  icon: IconName
+  /** เส้นทางในหลังบ้าน (อาจมี query สำหรับกรองรายการ) */
+  href: string
+  /** ถ้ามี: ถือว่าเมนูนี้ "กำลังเปิดอยู่" เมื่อ URL มี query ตรงกับค่านี้ */
+  matchQuery?: string
+  /** ใช้เป็นเมนูที่ถูกเลือกเมื่ออยู่หน้าแก้ไขรายการ (ไม่มี query) ของ collection เดียวกัน */
+  defaultForBase?: boolean
+  module: AdminModule
+}
+
+export interface AdminGroup {
+  id: string
+  label: string
+  items: AdminItem[]
+}
+
+const C = '/admin/collections'
+const G = '/admin/globals'
+
+export const NAV_GROUPS: AdminGroup[] = [
+  {
+    id: 'daily',
+    label: 'งานที่ทำบ่อย',
+    items: [
+      { id: 'news', label: 'ข่าวประชาสัมพันธ์', icon: 'news', href: `${C}/projects-and-reports?where[itemType][equals]=news`, matchQuery: 'news', defaultForBase: true, module: 'projects' },
+      { id: 'procurement', label: 'ประกาศจัดซื้อจัดจ้าง', icon: 'doc', href: `${C}/procurements`, module: 'procurement' },
+      { id: 'calendar', label: 'ปฏิทินกิจกรรม', icon: 'calendar', href: `${C}/calendar-events`, module: 'calendar' },
+      { id: 'reports', label: 'รายงานประจำปี', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, matchQuery: 'annual_report', module: 'projects' },
+      { id: 'projects', label: 'โครงการเด่น', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=project`, matchQuery: 'project', module: 'projects' },
+    ],
+  },
+  {
+    id: 'content',
+    label: 'ข้อมูลหน่วยงาน',
+    items: [
+      { id: 'labs', label: 'บริการตรวจแล็บและราคา', icon: 'flask', href: `${C}/lab-articles`, module: 'labs' },
+      { id: 'executives', label: 'ผู้บังคับบัญชา', icon: 'people', href: `${C}/executives`, module: 'executives' },
+      { id: 'divisions', label: 'หน่วยงานภายใน', icon: 'building', href: `${C}/divisions`, module: 'divisions' },
+      { id: 'about', label: 'เกี่ยวกับเรา', icon: 'info', href: `${G}/about-pages`, module: 'about' },
+      { id: 'links', label: 'ลิงก์หน่วยงานที่เกี่ยวข้อง', icon: 'link', href: `${C}/external-links`, module: 'projects' },
+    ],
+  },
+  {
+    id: 'site',
+    label: 'ตั้งค่าเว็บไซต์',
+    items: [
+      { id: 'site-settings', label: 'ตั้งค่าหน้าแรกและแบนเนอร์', icon: 'settings', href: `${G}/site-settings`, module: 'site_settings' },
+      { id: 'media', label: 'คลังรูปภาพและไฟล์', icon: 'image', href: `${C}/media`, module: 'any' },
+    ],
+  },
+  {
+    id: 'system',
+    label: 'ผู้ดูแลระบบ',
+    items: [
+      { id: 'users', label: 'ผู้ใช้งานและสิทธิ์', icon: 'shield', href: `${C}/users`, module: 'users' },
+      { id: 'audit', label: 'บันทึกการใช้งาน', icon: 'history', href: `${C}/audit-logs`, module: 'audit' },
+    ],
+  },
+]
+
+export interface QuickTask {
+  id: string
+  label: string
+  hint: string
+  href: string
+  module: AdminModule
+}
+
+export const QUICK_TASKS: QuickTask[] = [
+  { id: 'news', label: 'ลงข่าวประชาสัมพันธ์', hint: 'ใส่หัวข้อ เนื้อหา และรูปปกในช่อง “สื่อประกอบ” แล้วกดบันทึก', href: `${C}/projects-and-reports/create?itemType=news`, module: 'projects' },
+  { id: 'procurement', label: 'ลงประกาศจัดซื้อจัดจ้าง', hint: 'แนบ PDF เลือกหมวด แล้วตั้งสถานะเป็น “เผยแพร่”', href: `${C}/procurements/create`, module: 'procurement' },
+  { id: 'calendar', label: 'เพิ่มกิจกรรมในปฏิทิน', hint: 'กิจกรรมของสถาบันหรือวันหยุดราชการ', href: `${C}/calendar-events/create`, module: 'calendar' },
+  { id: 'labs', label: 'แก้อัตราค่าบริการตรวจ', hint: 'เลือกบริการที่ต้องการ แล้วแก้ตารางราคา', href: `${C}/lab-articles`, module: 'labs' },
+  { id: 'banner', label: 'เปลี่ยนแถบประกาศหรือหน้าต่างวันสำคัญ', hint: 'รวมถึงโหมดไว้อาลัย (ทั้งเว็บเป็นขาวดำ)', href: `${G}/site-settings`, module: 'site_settings' },
+]
+
+export interface PageRow {
+  page: string
+  /** เส้นทางหน้าเว็บสาธารณะ (ไม่รวมภาษา) */
+  view: string
+  what: string
+  editLabel: string
+  editHref: string
+  module: AdminModule
+}
+
+export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
+  {
+    section: 'หน้าแรกและท้ายเว็บ',
+    rows: [
+      { page: 'หน้าแรก', view: '', what: 'ข้อความหัวเรื่อง แถบประกาศ หน้าต่างวันสำคัญ โหมดไว้อาลัย', editLabel: 'ตั้งค่าหน้าแรก', editHref: `${G}/site-settings`, module: 'site_settings' },
+      { page: 'ติดต่อเรา และท้ายเว็บ', view: '/contact', what: 'ที่อยู่ เบอร์โทร อีเมล เวลาทำการ', editLabel: 'ข้อมูลติดต่อ', editHref: `${G}/site-settings`, module: 'site_settings' },
+      { page: 'หน่วยงานที่เกี่ยวข้อง (ท้ายเว็บ)', view: '', what: 'ชื่อและลิงก์ของหน่วยงานภายนอก', editLabel: 'ลิงก์ภายนอก', editHref: `${C}/external-links`, module: 'projects' },
+    ],
+  },
+  {
+    section: 'ข่าวและเอกสาร',
+    rows: [
+      { page: 'ข่าวประชาสัมพันธ์', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/projects-and-reports?where[itemType][equals]=news`, module: 'projects' },
+      { page: 'รายงานและโครงการ', view: '/reports', what: 'รายงานประจำปี (PDF) และโครงการเด่น', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
+      { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศ 6 หมวด ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
+      { page: 'ปฏิทินกิจกรรม', view: '/calendar', what: 'กิจกรรมของสถาบันและวันหยุดราชการ', editLabel: 'แก้ปฏิทิน', editHref: `${C}/calendar-events`, module: 'calendar' },
+    ],
+  },
+  {
+    section: 'บริการตรวจทางห้องปฏิบัติการ',
+    rows: [
+      { page: 'บริการตรวจ 5 หมวด', view: '/labs/infectious', what: 'รายละเอียดการรับตรวจ ตารางราคา เอกสารแนบ', editLabel: 'แก้บริการ', editHref: `${C}/lab-articles`, module: 'labs' },
+    ],
+  },
+  {
+    section: 'เกี่ยวกับสถาบัน',
+    rows: [
+      { page: 'เกี่ยวกับเรา (4 หน้า)', view: '/about/history', what: 'ประวัติ โครงสร้างองค์กร วิสัยทัศน์ วัฒนธรรมองค์กร', editLabel: 'แก้ข้อมูล', editHref: `${G}/about-pages`, module: 'about' },
+      { page: 'ผู้บังคับบัญชา', view: '/executives/current', what: 'รูป ชื่อ ตำแหน่ง และทำเนียบย้อนหลัง', editLabel: 'แก้รายชื่อ', editHref: `${C}/executives`, module: 'executives' },
+      { page: 'หน่วยงานภายใน (4 กอง)', view: '/divisions/research', what: 'ภารกิจ แผนก และหน่วยงานย่อย', editLabel: 'แก้หน่วยงาน', editHref: `${C}/divisions`, module: 'divisions' },
+    ],
+  },
+]
+
+type UserLike = { role?: string | null; permissions?: string[] | null } | null | undefined
+
+export const isAdminUser = (user: UserLike) => user?.role === 'super_admin' || user?.role === 'admin'
+
+/** เจ้าหน้าที่คนนี้มีสิทธิ์ในเมนูนี้หรือไม่ (ตรงกับกติกาใน lib/rbac.ts) */
+export function userCan(user: UserLike, module: AdminModule): boolean {
+  if (!user) return false
+  if (module === 'any') return true
+  if (isAdminUser(user)) return true
+  if (module === 'users') return false
+  return Array.isArray(user.permissions) && user.permissions.includes(module)
+}
+
+export const ROLE_LABELS: Record<string, string> = {
+  super_admin: 'ผู้ดูแลสูงสุด',
+  admin: 'ผู้ดูแลระบบ',
+  approver: 'ผู้อนุมัติ',
+  staff: 'เจ้าหน้าที่',
+}

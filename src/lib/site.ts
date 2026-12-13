@@ -42,13 +42,17 @@ export function buildNav(locale: Locale): NavGroup[] {
       children: ABOUT_SECTIONS.map((s) => ({ label: t(locale, ABOUT_KEY[s]), href: p(`/about/${s}`) })),
     },
     {
-      id: 'units',
-      label: t(locale, 'units'),
+      id: 'executives',
+      label: t(locale, 'executives'),
       children: [
-        ...DIVISION_SLUGS.map((s) => ({ label: t(locale, DIV_KEY[s]), href: p(`/divisions/${s}`) })),
         { label: t(locale, 'execCurrent'), href: p('/executives/current') },
         { label: t(locale, 'execDirectory'), href: p('/executives/directory') },
       ],
+    },
+    {
+      id: 'units',
+      label: t(locale, 'units'),
+      children: DIVISION_SLUGS.map((s) => ({ label: t(locale, DIV_KEY[s]), href: p(`/divisions/${s}`) })),
     },
     {
       id: 'labs',
@@ -84,4 +88,22 @@ export function contactOf(settings: any, locale: Locale) {
       c.officeHours ||
       (en ? 'Mon–Fri 08:30–16:30 (closed on public holidays)' : 'วันจันทร์ – วันศุกร์ เวลา 08:30 – 16:30 น. (เว้นวันหยุดราชการ)'),
   }
+}
+
+export const LAB_KINDS = ['service', 'price', 'procedure', 'video', 'link'] as const
+export const LAB_KIND_ICONS: Record<string, string> = {
+  service: LAB_ICONS.narcotics,
+  price: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
+  procedure: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  video: 'M6 4l14 8-14 8z',
+  link: 'M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',
+}
+
+/** เบอร์โทรเป็นลิงก์กดโทรได้ เฉพาะเมื่อข้อความก่อนเครื่องหมาย | เป็นเบอร์ที่อ่านได้ชัดเจน */
+export function telHref(phone: string): string | null {
+  const digits = phone.split('|')[0].replace(/\D/g, '')
+  if (digits.length < 9 || digits.length > 12) return null
+  if (digits.startsWith('66')) return `tel:+${digits}`
+  if (digits.startsWith('0')) return `tel:+66${digits.slice(1)}`
+  return null
 }

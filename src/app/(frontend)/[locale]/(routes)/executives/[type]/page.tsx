@@ -21,7 +21,7 @@ export default async function ExecutivesPage({ params }: { params: Promise<{ loc
   const res = await payload.find({
     collection: 'executives',
     where: { recordType: { equals: recordType } },
-    sort: 'orderNumber',
+    sort: recordType === 'directory' ? '-orderNumber' : 'orderNumber', // ทำเนียบ: ปัจจุบัน → อดีต
     locale,
     limit: 100,
     depth: 1,
@@ -30,9 +30,9 @@ export default async function ExecutivesPage({ params }: { params: Promise<{ loc
 
   return (
     <>
-      <PageHeader locale={locale} title={title} crumbs={[{ label: t(locale, 'units') }, { label: title }]} />
+      <PageHeader locale={locale} title={title} crumbs={[{ label: t(locale, 'executives') }, { label: title }]} />
       <PageBody>
-        <nav aria-label={t(locale, 'units')} className="mb-8">
+        <nav aria-label={t(locale, 'executives')} className="mb-8">
           <ul className="flex flex-wrap gap-2">
             {(['current', 'directory'] as const).map((k) => (
               <li key={k}>
@@ -72,29 +72,36 @@ export default async function ExecutivesPage({ params }: { params: Promise<{ loc
           </ul>
         ) : (
           res.docs.length > 0 && (
-            <div className="table-wrap">
-              <table className="data-table">
-                <caption className="sr-only">{title}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t(locale, 'order')}</th>
-                    <th scope="col">{t(locale, 'rankName')}</th>
-                    <th scope="col">{t(locale, 'position')}</th>
-                    <th scope="col">{t(locale, 'term')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {res.docs.map((ex: any) => (
-                    <tr key={ex.id}>
-                      <td className="font-semibold">{ex.orderNumber}</td>
-                      <th scope="row" className="!bg-transparent font-medium">{ex.fullName}</th>
-                      <td>{ex.position}</td>
-                      <td className="text-muted">{ex.termPeriod || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            // ทำเนียบ: ไทม์ไลน์แนวตั้ง เรียงจากปัจจุบันไปอดีต — ปีที่ดำรงตำแหน่งอยู่ด้านซ้าย รูปเล็ก + รายละเอียดอยู่ด้านขวา
+            <ol className="relative ml-2 border-l-2 border-accent sm:ml-4">
+              {res.docs.map((ex: any, i: number) => {
+                const m = mediaOf(ex.mediaAttachment?.uploadedMedia)
+                const img = m?.mimeType?.startsWith('image/') && m.url ? m.url : null
+                return (
+                  <li key={ex.id} className="relative pb-8 pl-6 last:pb-0 sm:pl-8">
+                    <span aria-hidden="true" className="absolute -left-[0.4375rem] top-2 h-3 w-3 rounded-full bg-accent ring-4 ring-page" />
+                    <p className="font-heading text-lg font-bold text-brand sm:text-xl">{ex.termPeriod || '—'}</p>
+                    <div className="mt-3 flex gap-4 sm:gap-5">
+                      <div className="h-28 w-[5.25rem] shrink-0 overflow-hidden rounded-lg border border-line bg-tint sm:h-36 sm:w-28">
+                        {img ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={img} alt={ex.fullName} loading={i < 4 ? 'eager' : 'lazy'} className="h-full w-full object-cover object-top" />
+                        ) : (
+                          <span aria-hidden="true" className="flex h-full w-full items-end justify-center text-muted">
+                            <svg viewBox="0 0 24 24" width="72%" fill="currentColor" opacity=".35"><circle cx="12" cy="8" r="4" /><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8z" /></svg>
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 self-center">
+                        <span className="badge badge-accent">{t(locale, 'order')} {ex.orderNumber}</span>
+                        <h2 className="mt-2 text-lg font-bold leading-snug sm:text-xl">{ex.fullName}</h2>
+                        <p className="mt-1 text-[1.0625rem] text-muted">{ex.position}</p>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
           )
         )}
       </PageBody>

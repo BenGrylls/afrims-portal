@@ -5,7 +5,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const Divisions: CollectionConfig = {
   slug: 'divisions',
+  labels: { singular: 'หน่วยงาน', plural: 'หน่วยงานภายใน' },
   admin: {
+    description: 'แสดงที่หน้า กองอำนวยการ กองวิจัย กองวิเคราะห์ และหน่วยงานอื่น ๆ',
+    defaultColumns: ['title', 'slug', 'updatedAt'],
+    listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',
   },
@@ -48,6 +52,6 @@ export const Divisions: CollectionConfig = {
     },
     mediaEmbedGroup,
     { name: 'pdfDocument', label: 'เอกสารแนะนำหน่วยงาน (PDF)', type: 'upload', relationTo: 'media' },
-    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true } },
+    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true, hidden: true } },
   ],
 }

@@ -2,7 +2,12 @@ import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { group: 'คลังสื่อและไฟล์เอกสาร' },
+  labels: { singular: 'ไฟล์', plural: 'คลังรูปภาพและไฟล์' },
+  admin: {
+    description: 'รูปภาพ วิดีโอ และ PDF ที่อัปโหลดไว้ เลือกนำไปใช้ซ้ำได้ในทุกหน้าของเว็บไซต์',
+    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
+    listSearchableFields: ['filename', 'alt'],
+    group: 'คลังสื่อและไฟล์เอกสาร' },
   access: {
     read: () => true,
     create: ({ req: { user } }) => Boolean(user),

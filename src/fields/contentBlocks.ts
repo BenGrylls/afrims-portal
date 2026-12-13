@@ -85,6 +85,48 @@ export const contentBlocks: Block[] = [
     ],
   },
   {
+    slug: 'fees',
+    labels: { singular: 'ตารางราคา / อัตราค่าบริการ', plural: 'ตารางราคา / อัตราค่าบริการ' },
+    fields: [
+      { name: 'heading', label: 'หัวตาราง (ไม่บังคับ)', type: 'text' },
+      {
+        name: 'rows',
+        label: 'รายการ (ลากสลับลำดับได้)',
+        type: 'array',
+        minRows: 1,
+        fields: [
+          { name: 'testItem', label: 'รายการทดสอบ / โปรแกรม', type: 'text', required: true },
+          { name: 'price', label: 'อัตราค่าบริการ (เช่น 700 บาท)', type: 'text', required: true },
+        ],
+      },
+      { name: 'note', label: 'หมายเหตุใต้ตาราง (ไม่บังคับ)', type: 'textarea' },
+    ],
+  },
+  {
+    slug: 'button',
+    labels: { singular: 'ปุ่มลิงก์', plural: 'ปุ่มลิงก์' },
+    fields: [
+      { name: 'label', label: 'ข้อความบนปุ่ม', type: 'text', required: true },
+      {
+        name: 'url',
+        label: 'ลิงก์ (ขึ้นต้นด้วย https://)',
+        type: 'text',
+        required: true,
+        validate: (v: unknown) => (typeof v === 'string' && /^https?:\/\//i.test(v)) || 'ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://',
+      },
+      {
+        name: 'style',
+        label: 'รูปแบบปุ่ม',
+        type: 'select',
+        defaultValue: 'primary',
+        options: [
+          { label: 'ปุ่มหลัก (สีเข้ม)', value: 'primary' },
+          { label: 'ปุ่มรอง (เส้นขอบ)', value: 'outline' },
+        ],
+      },
+    ],
+  },
+  {
     slug: 'pdf',
     labels: { singular: 'เอกสาร PDF', plural: 'เอกสาร PDF' },
     fields: [

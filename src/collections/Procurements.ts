@@ -4,7 +4,11 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const Procurements: CollectionConfig = {
   slug: 'procurements',
+  labels: { singular: 'ประกาศ', plural: 'ประกาศจัดซื้อจัดจ้าง' },
   admin: {
+    description: 'แสดงที่หน้า “ประกาศจัดซื้อจัดจ้าง” เฉพาะรายการที่ตั้งสถานะเป็น “เผยแพร่”',
+    defaultColumns: ['title', 'category', 'fiscalYear', 'status', 'publishedDate'],
+    listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'จัดซื้อจัดจ้างและเอกสารเผยแพร่',
   },
@@ -52,6 +56,6 @@ export const Procurements: CollectionConfig = {
     },
     { name: 'pdfFile', label: 'ไฟล์เอกสารแนบ (PDF)', type: 'upload', relationTo: 'media' },
     { name: 'externalUrl', label: 'ลิงก์เอกสารภายนอก (กรณีไม่แนบไฟล์ PDF)', type: 'text' },
-    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true } },
+    { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true, hidden: true } },
   ],
 }
