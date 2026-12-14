@@ -1016,25 +1016,260 @@ export interface SiteSetting {
     secondaryButtonLabel?: string | null;
     secondaryButtonUrl?: string | null;
   };
-  announcementBanner?: {
-    enabled?: boolean | null;
-    message?: string | null;
-    externalUrl?: string | null;
-  };
   hero?: {
     eyebrow?: string | null;
     headline?: string | null;
     subheadline?: string | null;
-    mediaAttachment?: {
-      uploadedMedia?: (number | null) | Media;
-      externalVideoUrl?: string | null;
-    };
+    /**
+     * ใช้เมื่อมีภาพตั้งแต่ 2 ภาพขึ้นไป ผู้ชมกดหยุด/เล่นและกดเลื่อนเองได้เสมอ
+     */
+    slideInterval?: ('0' | '4' | '6' | '8' | '10') | null;
+    /**
+     * แนะนำภาพแนวนอนอัตราส่วน 16:9 (เช่น 1600×900 px) ทุกภาพควรมีขนาดใกล้เคียงกัน ภาพที่สัดส่วนต่างออกไปจะแสดงเต็มภาพโดยมีขอบสีเขียวเข้ม ถ้าไม่ใส่ภาพ หน้าแรกจะแสดงเฉพาะข้อความ
+     */
+    slides?:
+      | {
+          image: number | Media;
+          alt?: string | null;
+          caption?: string | null;
+          linkUrl?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   contactInfo?: {
     address?: string | null;
+    /**
+     * หลายหมายเลขให้คั่นด้วยเครื่องหมายจุลภาค
+     */
     phone?: string | null;
+    fax?: string | null;
     email?: string | null;
-    officeHours?: string | null;
+    /**
+     * ตัวอย่าง: เงื่อนไขที่ 1 = จันทร์–ศุกร์ เปิด 08:30–16:30 (พัก 12:00–13:00) / เงื่อนไขที่ 2 = เสาร์–อาทิตย์ ปิดทำการ ถ้าไม่เพิ่มเลย เว็บจะแสดง จันทร์–ศุกร์ 08:30–16:30
+     */
+    openingHours?:
+      | {
+          days: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[];
+          mode: 'open' | 'closed';
+          openTime?:
+            | (
+                | '00:00'
+                | '00:30'
+                | '01:00'
+                | '01:30'
+                | '02:00'
+                | '02:30'
+                | '03:00'
+                | '03:30'
+                | '04:00'
+                | '04:30'
+                | '05:00'
+                | '05:30'
+                | '06:00'
+                | '06:30'
+                | '07:00'
+                | '07:30'
+                | '08:00'
+                | '08:30'
+                | '09:00'
+                | '09:30'
+                | '10:00'
+                | '10:30'
+                | '11:00'
+                | '11:30'
+                | '12:00'
+                | '12:30'
+                | '13:00'
+                | '13:30'
+                | '14:00'
+                | '14:30'
+                | '15:00'
+                | '15:30'
+                | '16:00'
+                | '16:30'
+                | '17:00'
+                | '17:30'
+                | '18:00'
+                | '18:30'
+                | '19:00'
+                | '19:30'
+                | '20:00'
+                | '20:30'
+                | '21:00'
+                | '21:30'
+                | '22:00'
+                | '22:30'
+                | '23:00'
+                | '23:30'
+              )
+            | null;
+          closeTime?:
+            | (
+                | '00:00'
+                | '00:30'
+                | '01:00'
+                | '01:30'
+                | '02:00'
+                | '02:30'
+                | '03:00'
+                | '03:30'
+                | '04:00'
+                | '04:30'
+                | '05:00'
+                | '05:30'
+                | '06:00'
+                | '06:30'
+                | '07:00'
+                | '07:30'
+                | '08:00'
+                | '08:30'
+                | '09:00'
+                | '09:30'
+                | '10:00'
+                | '10:30'
+                | '11:00'
+                | '11:30'
+                | '12:00'
+                | '12:30'
+                | '13:00'
+                | '13:30'
+                | '14:00'
+                | '14:30'
+                | '15:00'
+                | '15:30'
+                | '16:00'
+                | '16:30'
+                | '17:00'
+                | '17:30'
+                | '18:00'
+                | '18:30'
+                | '19:00'
+                | '19:30'
+                | '20:00'
+                | '20:30'
+                | '21:00'
+                | '21:30'
+                | '22:00'
+                | '22:30'
+                | '23:00'
+                | '23:30'
+              )
+            | null;
+          hasBreak?: boolean | null;
+          breakStart?:
+            | (
+                | '00:00'
+                | '00:30'
+                | '01:00'
+                | '01:30'
+                | '02:00'
+                | '02:30'
+                | '03:00'
+                | '03:30'
+                | '04:00'
+                | '04:30'
+                | '05:00'
+                | '05:30'
+                | '06:00'
+                | '06:30'
+                | '07:00'
+                | '07:30'
+                | '08:00'
+                | '08:30'
+                | '09:00'
+                | '09:30'
+                | '10:00'
+                | '10:30'
+                | '11:00'
+                | '11:30'
+                | '12:00'
+                | '12:30'
+                | '13:00'
+                | '13:30'
+                | '14:00'
+                | '14:30'
+                | '15:00'
+                | '15:30'
+                | '16:00'
+                | '16:30'
+                | '17:00'
+                | '17:30'
+                | '18:00'
+                | '18:30'
+                | '19:00'
+                | '19:30'
+                | '20:00'
+                | '20:30'
+                | '21:00'
+                | '21:30'
+                | '22:00'
+                | '22:30'
+                | '23:00'
+                | '23:30'
+              )
+            | null;
+          breakEnd?:
+            | (
+                | '00:00'
+                | '00:30'
+                | '01:00'
+                | '01:30'
+                | '02:00'
+                | '02:30'
+                | '03:00'
+                | '03:30'
+                | '04:00'
+                | '04:30'
+                | '05:00'
+                | '05:30'
+                | '06:00'
+                | '06:30'
+                | '07:00'
+                | '07:30'
+                | '08:00'
+                | '08:30'
+                | '09:00'
+                | '09:30'
+                | '10:00'
+                | '10:30'
+                | '11:00'
+                | '11:30'
+                | '12:00'
+                | '12:30'
+                | '13:00'
+                | '13:30'
+                | '14:00'
+                | '14:30'
+                | '15:00'
+                | '15:30'
+                | '16:00'
+                | '16:30'
+                | '17:00'
+                | '17:30'
+                | '18:00'
+                | '18:30'
+                | '19:00'
+                | '19:30'
+                | '20:00'
+                | '20:30'
+                | '21:00'
+                | '21:30'
+                | '22:00'
+                | '22:30'
+                | '23:00'
+                | '23:30'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    closedOnPublicHolidays?: boolean | null;
+    /**
+     * วิธีได้โค้ด: เปิด Google Maps → ค้นหาสถานที่ → กด “แชร์” → แท็บ “ฝังแผนที่” → กด “คัดลอก HTML” แล้ววางที่นี่ (ระบบจะดึงเฉพาะลิงก์แผนที่ไปใช้)
+     */
+    mapEmbed?: string | null;
+    mapLink?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1551,24 +1786,21 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         secondaryButtonLabel?: T;
         secondaryButtonUrl?: T;
       };
-  announcementBanner?:
-    | T
-    | {
-        enabled?: T;
-        message?: T;
-        externalUrl?: T;
-      };
   hero?:
     | T
     | {
         eyebrow?: T;
         headline?: T;
         subheadline?: T;
-        mediaAttachment?:
+        slideInterval?: T;
+        slides?:
           | T
           | {
-              uploadedMedia?: T;
-              externalVideoUrl?: T;
+              image?: T;
+              alt?: T;
+              caption?: T;
+              linkUrl?: T;
+              id?: T;
             };
       };
   contactInfo?:
@@ -1576,8 +1808,23 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         address?: T;
         phone?: T;
+        fax?: T;
         email?: T;
-        officeHours?: T;
+        openingHours?:
+          | T
+          | {
+              days?: T;
+              mode?: T;
+              openTime?: T;
+              closeTime?: T;
+              hasBreak?: T;
+              breakStart?: T;
+              breakEnd?: T;
+              id?: T;
+            };
+        closedOnPublicHolidays?: T;
+        mapEmbed?: T;
+        mapLink?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -9,6 +9,7 @@ const ALLOWED_FRAME_DOMAINS = [
   'https://www.facebook.com',
   'https://www.tiktok.com',
   'https://player.vimeo.com',
+  'https://www.google.com', // แผนที่ Google Maps (หน้าติดต่อเรา)
 ].join(' ')
 
 const nextConfig: NextConfig = {

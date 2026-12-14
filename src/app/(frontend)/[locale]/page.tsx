@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
 import { dateParts, formatDate, t, toLocale, type Locale } from '@/lib/i18n'
 import { LAB_ICONS, LAB_KEYS } from '@/lib/site'
-import { SafeVideoEmbed } from '@/components/SafeVideoEmbed'
 import { PlateRow } from '@/components/PlateMotif'
+import { HeroSlider, type Slide } from '@/components/HeroSlider'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,8 +46,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     safeFind({ collection: 'calendar-events', where: { eventDate: { greater_than_equal: new Date().toISOString() } }, sort: 'eventDate', limit: 3, locale, depth: 0 }),
   ])
 
-  const heroMedia = mediaOf(hero.mediaAttachment?.uploadedMedia)
-  const heroVideo = hero.mediaAttachment?.externalVideoUrl
+  const slides: Slide[] = (Array.isArray(hero.slides) ? hero.slides : [])
+    .map((sl: any) => {
+      const m = mediaOf(sl.image)
+      if (!m?.url || !m.mimeType?.startsWith('image/')) return null
+      return { src: m.url, alt: sl.alt || m.alt || '', caption: sl.caption || undefined, href: sl.linkUrl || undefined } as Slide
+    })
+    .filter(Boolean) as Slide[]
+  const slideInterval = parseInt(String(hero.slideInterval ?? '6'), 10) || 0
 
   const tiles = [
     { href: p('/labs/infectious'), title: t(locale, 'tileLabs'), sub: t(locale, 'tileLabsSub'), icon: TILE_ICONS.labs, primary: true },
@@ -63,6 +69,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
+      {/* ───── สไลด์ภาพประชาสัมพันธ์ (แสดงเมื่อมีภาพในหลังบ้าน) ───── */}
+      {slides.length > 0 && (
+        <section className="on-dark bg-dark pt-6 text-dark-fg">
+          <div className="container-site">
+            <HeroSlider slides={slides} intervalSec={slideInterval} locale={locale} />
+          </div>
+        </section>
+      )}
+
       {/* ───── Hero: หัวข้อ + ทางลัด 4 งานที่พบบ่อย + ประกาศล่าสุด (มือถือ: หัวข้อ → ทางลัด → ประกาศ) ───── */}
       <section className="on-dark relative isolate overflow-hidden bg-dark text-dark-fg" aria-labelledby="hero-title">
         <div className="container-site grid items-center gap-x-12 gap-y-8 pb-14 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-12 lg:pb-16 lg:pt-16">
@@ -96,9 +111,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
 
           <div className="lg:col-span-5">
-            {heroMedia?.url || heroVideo ? (
-              <SafeVideoEmbed uploadedFileUrl={heroMedia?.url} mimeType={heroMedia?.mimeType} alt={heroMedia?.alt} videoUrl={heroVideo} title={hero.headline || t(locale, 'siteName')} locale={locale} fit="cover" />
-            ) : (
+            {(
               <section aria-labelledby="latest-title" className="rounded-xl border border-white/25 bg-white/[0.06] p-5 sm:p-6">
                 <h2 id="latest-title" className="font-heading text-xl font-bold text-dark-fg">{t(locale, 'latestAnnouncements')}</h2>
                 {announcements.length === 0 ? (

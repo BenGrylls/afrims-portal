@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Logo } from './Logo'
 import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
 import { t, type Locale } from '@/lib/i18n'
-import { contactOf, telHref } from '@/lib/site'
+import { contactOf, telLinks } from '@/lib/site'
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const settings = await getSettings(locale)
@@ -26,8 +26,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     { href: p('/calendar'), label: t(locale, 'calendar') },
     { href: p('/contact'), label: t(locale, 'contact') },
   ]
-  const tel = telHref(c.phone)
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}`
+  const mapUrl = c.mapLink
   const linkCls = 'inline-flex min-h-[40px] items-center text-dark-fg underline-offset-4 hover:underline'
 
   return (
@@ -55,15 +54,28 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <dl className="mt-4 space-y-4 text-[1rem]">
             <div>
               <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'phone')}</dt>
-              <dd>{tel ? <a href={tel} className="text-dark-fg underline underline-offset-4">{c.phone}</a> : c.phone}</dd>
+              <dd>
+                {telLinks(c.phone).map((n, i) => (
+                  <React.Fragment key={n.text}>
+                    {i > 0 && ', '}
+                    {n.href ? <a href={n.href} className="text-dark-fg underline underline-offset-4">{n.text}</a> : n.text}
+                  </React.Fragment>
+                ))}
+              </dd>
             </div>
+            {c.fax && (
+              <div>
+                <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'fax')}</dt>
+                <dd>{c.fax}</dd>
+              </div>
+            )}
             <div>
               <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'email')}</dt>
               <dd><a href={`mailto:${c.email}`} className="break-all text-dark-fg underline underline-offset-4">{c.email}</a></dd>
             </div>
             <div>
               <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'officeHours')}</dt>
-              <dd>{c.officeHours}</dd>
+              <dd>{c.hoursLines.map((l) => <span key={l} className="block">{l}</span>)}</dd>
             </div>
           </dl>
         </div>

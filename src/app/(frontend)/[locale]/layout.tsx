@@ -41,11 +41,9 @@ export default async function FrontendLayout({
   const locale = toLocale((await params).locale)
   const settings = await getSettings(locale)
   const labels: Record<string, string> = {}
-  for (const k of ['siteName', 'siteNameEn', 'siteShort', 'govSite', 'fontSize', 'fontSmaller', 'fontNormal', 'fontLarger', 'contrast', 'language', 'closeNotice', 'notice', 'readMoreLink', 'menu', 'menuOpen', 'menuClose', 'mainNav', 'home', 'labsShort', 'logoAlt']) {
+  for (const k of ['siteName', 'siteNameEn', 'siteShort', 'govSite', 'fontSize', 'fontSmaller', 'fontNormal', 'fontLarger', 'contrast', 'language', 'menu', 'menuOpen', 'menuClose', 'mainNav', 'home', 'labsShort', 'logoAlt']) {
     labels[k] = t(locale, k)
   }
-  const banner = settings?.announcementBanner
-  const announcement = banner?.enabled && banner?.message ? { message: banner.message as string, url: banner.externalUrl as string | undefined } : null
 
   return (
     <html lang={locale} className={isMourning(settings) ? 'mourning' : undefined} suppressHydrationWarning>
@@ -58,7 +56,6 @@ export default async function FrontendLayout({
           locale={locale}
           nav={buildNav(locale)}
           logoUrl={mediaOf(settings?.logo)?.url}
-          announcement={announcement}
           ctaHref={`/${locale}/labs/infectious`}
           labels={labels}
         />

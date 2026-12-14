@@ -1,4 +1,6 @@
 import { t, type Locale } from './i18n'
+import { formatHours } from './hours'
+import { extractMapEmbedSrc, mapLinkFor } from './map'
 
 export const LAB_KEYS = ['infectious', 'health', 'narcotics', 'environment', 'manual'] as const
 export type LabKey = (typeof LAB_KEYS)[number]
@@ -76,17 +78,19 @@ export function buildNav(locale: Locale): NavGroup[] {
 export function contactOf(settings: any, locale: Locale) {
   const c = settings?.contactInfo || {}
   const en = locale === 'en'
+  const address: string =
+    c.address ||
+    (en
+      ? '315/6 Rajvithi Road, Thung Phaya Thai, Ratchathewi, Bangkok 10400, Thailand'
+      : '315/6 ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400')
   return {
-    address:
-      c.address ||
-      (en
-        ? '315/6 Rajvithi Road, Thung Phaya Thai, Ratchathewi, Bangkok 10400, Thailand'
-        : '315/6 ถนนราชวิถี แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400'),
-    phone: c.phone || '(66-2) 354-5309 | Fax: 0-2644-9880',
-    email: c.email || 'saraban_mod0446.23@rta.mi.th',
-    officeHours:
-      c.officeHours ||
-      (en ? 'Mon–Fri 08:30–16:30 (closed on public holidays)' : 'วันจันทร์ – วันศุกร์ เวลา 08:30 – 16:30 น. (เว้นวันหยุดราชการ)'),
+    address,
+    phone: (c.phone as string) || '(66-2) 354-5309',
+    fax: (c.fax as string) || '0-2644-9880',
+    email: (c.email as string) || 'saraban_mod0446.23@rta.mi.th',
+    hoursLines: formatHours(c.openingHours, c.closedOnPublicHolidays, locale),
+    mapEmbedSrc: extractMapEmbedSrc(c.mapEmbed),
+    mapLink: mapLinkFor(c.mapLink, address),
   }
 }
 
@@ -106,4 +110,17 @@ export function telHref(phone: string): string | null {
   if (digits.startsWith('66')) return `tel:+${digits}`
   if (digits.startsWith('0')) return `tel:+66${digits.slice(1)}`
   return null
+}
+
+/** แปลงข้อความเบอร์โทรเป็นลิงก์ tel: (รองรับหลายเบอร์คั่นด้วย , หรือ /) */
+export function telLinks(value: string): { text: string; href: string | null }[] {
+  return value
+    .split(/\s*[,;/|]\s*/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((text) => {
+      const digits = text.replace(/[^\d+]/g, '')
+      const intl = digits.replace(/^\+?66-?/, '').replace(/^0/, '')
+      return { text, href: digits.length >= 8 ? `tel:+66${intl}` : null }
+    })
 }

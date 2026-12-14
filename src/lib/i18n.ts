@@ -153,6 +153,19 @@ const th: Dict = {
   labdescnarcotics: 'ตรวจยืนยันสารเสพติดและพิษวิทยาด้วยเครื่องมือวิเคราะห์ความแม่นยำสูง',
   labdescenvironment: 'ตรวจคุณภาพน้ำ สารปนเปื้อน และอนามัยสิ่งแวดล้อมในพื้นที่ปฏิบัติการ',
   labdescmanual: 'มาตรฐานการเก็บ รักษาอุณหภูมิ และนำส่งสิ่งส่งตรวจทางห้องปฏิบัติการ',
+  fax: 'โทรสาร',
+  map: 'แผนที่',
+  loadMap: 'โหลดแผนที่',
+  mapPrivacy: 'คลิกเพื่อโหลดแผนที่จาก Google (ยังไม่มีการเชื่อมต่อ Google จนกว่าคุณจะเลือกโหลด)',
+  openInMaps: 'เปิดใน Google Maps',
+  mapTitle: 'แผนที่ตั้งสถาบัน',
+  slideshow: 'ภาพประชาสัมพันธ์',
+  slideOf: 'ภาพที่ {n} จาก {total}',
+  prevSlide: 'ภาพก่อนหน้า',
+  nextSlide: 'ภาพถัดไป',
+  pauseSlides: 'หยุดเลื่อนภาพ',
+  playSlides: 'เลื่อนภาพต่อ',
+  goToSlide: 'ไปยังภาพที่ {n}',
 }
 
 const en: Dict = {
@@ -302,6 +315,19 @@ const en: Dict = {
   labdescnarcotics: 'Confirmatory drug testing and toxicology with high-precision instruments.',
   labdescenvironment: 'Water quality, contaminants and environmental health testing.',
   labdescmanual: 'Standards for collecting, storing at temperature and shipping laboratory specimens.',
+  fax: 'Fax',
+  map: 'Map',
+  loadMap: 'Load map',
+  mapPrivacy: 'Click to load the Google map (no connection to Google is made until you choose to load it).',
+  openInMaps: 'Open in Google Maps',
+  mapTitle: 'Map showing the Institute location',
+  slideshow: 'Featured images',
+  slideOf: 'Slide {n} of {total}',
+  prevSlide: 'Previous slide',
+  nextSlide: 'Next slide',
+  pauseSlides: 'Pause slideshow',
+  playSlides: 'Play slideshow',
+  goToSlide: 'Go to slide {n}',
 }
 
 const dicts: Record<Locale, Dict> = { th, en }

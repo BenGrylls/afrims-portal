@@ -11,16 +11,14 @@ interface Props {
   locale: 'th' | 'en'
   nav: NavGroup[]
   logoUrl?: string | null
-  announcement?: { message: string; url?: string | null } | null
   ctaHref: string
   labels: Record<string, string>
 }
 
-export function SiteHeader({ locale, nav, logoUrl, announcement, ctaHref, labels }: Props) {
+export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
   const pathname = usePathname() || ''
   const [openId, setOpenId] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [noticeHidden, setNoticeHidden] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)
 
   // ปิดเมนูเมื่อเปลี่ยนหน้า
@@ -48,23 +46,10 @@ export function SiteHeader({ locale, nav, logoUrl, announcement, ctaHref, labels
     }
   }, [])
 
-  useEffect(() => {
-    try {
-      if (announcement && sessionStorage.getItem('afrims-notice') === announcement.message) setNoticeHidden(true)
-    } catch {}
-  }, [announcement])
-
   const isHome = (href: string) => pathname === href || pathname === `${href}/`
   const isIn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
   const groupActive = (g: NavGroup) =>
     g.id === 'home' ? isHome(g.href!) : g.href ? isIn(g.href) : (g.children || []).some((c) => isIn(c.href))
-
-  const dismissNotice = () => {
-    setNoticeHidden(true)
-    try {
-      if (announcement) sessionStorage.setItem('afrims-notice', announcement.message)
-    } catch {}
-  }
 
   const topLink =
     'inline-flex min-h-[48px] items-center gap-1.5 px-3.5 font-heading text-[0.95rem] font-medium text-dark-fg no-underline hover:bg-white/10 aria-[current=page]:bg-white/15 data-[active=true]:shadow-[inset_0_-4px_0_rgb(var(--c-accent))]'
@@ -83,28 +68,6 @@ export function SiteHeader({ locale, nav, logoUrl, announcement, ctaHref, labels
           </div>
         </div>
       </div>
-
-      {announcement?.message && !noticeHidden && (
-        <div role="region" aria-label={labels.notice} className="border-b border-accent/40 bg-accent-soft text-accent-ink">
-          <div className="container-site flex items-start gap-3 py-2.5 text-[0.95rem]">
-            <p className="flex-1 font-medium">
-              {announcement.message}{' '}
-              {announcement.url && (
-                <a
-                  href={announcement.url}
-                  {...(/^https?:/i.test(announcement.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="font-semibold text-accent-ink underline"
-                >
-                  {labels.readMoreLink}
-                </a>
-              )}
-            </p>
-            <button type="button" onClick={dismissNotice} aria-label={labels.closeNotice} className="-my-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-accent/20">
-              <span aria-hidden="true">✕</span>
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* แถวชื่อหน่วยงาน (เลื่อนออกไปตามหน้า ไม่กินพื้นที่จอ) */}
       <header className="hidden border-b border-line bg-surface lg:block">

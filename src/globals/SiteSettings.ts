@@ -1,9 +1,10 @@
 import type { GlobalConfig } from 'payload'
-import { mediaEmbedGroup } from '../fields/mediaEmbedField'
+import { DAY_OPTIONS, TIME_OPTIONS } from '../lib/hours'
+import { MAP_EMBED_HELP, validateMapEmbed, validateMapLink } from '../lib/map'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  label: 'ตั้งค่าหน้าแรก แบนเนอร์ และหน้าต่างวันสำคัญ',
+  label: 'ตั้งค่าหน้าแรกและข้อมูลติดต่อ',
   access: {
     read: () => true,
     update: ({ req: { user } }: any) => Boolean(user),
@@ -110,35 +111,170 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
-      name: 'announcementBanner',
-      label: '2. แถบประกาศวิ่งด้านบนสุด (Announcement Bar)',
-      type: 'group',
-      fields: [
-        { name: 'enabled', label: 'เปิดแสดงแถบประกาศด้านบน', type: 'checkbox', defaultValue: false },
-        { name: 'message', label: 'ข้อความประกาศ', type: 'text', localized: true },
-        { name: 'externalUrl', label: 'ลิงก์อ่านเพิ่มเติม (ถ้ามี)', type: 'text' },
-      ],
-    },
-    {
       name: 'hero',
-      label: '3. ส่วนหัวหน้าแรก (Hero Section)',
+      label: '2. ส่วนหัวหน้าแรก (ข้อความหลัก และภาพสไลด์)',
       type: 'group',
       fields: [
-        { name: 'eyebrow', label: 'ข้อความป้ายกำกับด้านบน (Eyebrow)', type: 'text', localized: true },
-        { name: 'headline', label: 'หัวข้อหลักหน้าแรก (Headline)', type: 'text', localized: true },
-        { name: 'subheadline', label: 'คำอธิบายย่อย (Subheadline)', type: 'textarea', localized: true },
-        mediaEmbedGroup,
+        { name: 'eyebrow', label: 'ข้อความป้ายกำกับด้านบน (เล็ก ๆ เหนือหัวข้อ)', type: 'text', localized: true },
+        { name: 'headline', label: 'หัวข้อหลักหน้าแรก', type: 'text', localized: true },
+        { name: 'subheadline', label: 'คำอธิบายย่อย', type: 'textarea', localized: true },
+        {
+          name: 'slideInterval',
+          label: 'เลื่อนภาพอัตโนมัติทุกกี่วินาที',
+          type: 'select',
+          defaultValue: '6',
+          options: [
+            { label: 'ไม่เลื่อนอัตโนมัติ (ผู้ชมกดเลื่อนเอง)', value: '0' },
+            { label: 'ทุก 4 วินาที', value: '4' },
+            { label: 'ทุก 6 วินาที', value: '6' },
+            { label: 'ทุก 8 วินาที', value: '8' },
+            { label: 'ทุก 10 วินาที', value: '10' },
+          ],
+          admin: { description: 'ใช้เมื่อมีภาพตั้งแต่ 2 ภาพขึ้นไป ผู้ชมกดหยุด/เล่นและกดเลื่อนเองได้เสมอ' },
+        },
+        {
+          name: 'slides',
+          label: 'ภาพสไลด์หน้าแรก (เพิ่มได้หลายภาพ เลื่อนลำดับด้วยการลากที่แถบหัวแถว)',
+          type: 'array',
+          labels: { singular: 'ภาพสไลด์', plural: 'ภาพสไลด์' },
+          admin: {
+            description: 'แนะนำภาพแนวนอนอัตราส่วน 16:9 (เช่น 1600×900 px) ทุกภาพควรมีขนาดใกล้เคียงกัน ภาพที่สัดส่วนต่างออกไปจะแสดงเต็มภาพโดยมีขอบสีเขียวเข้ม ถ้าไม่ใส่ภาพ หน้าแรกจะแสดงเฉพาะข้อความ',
+            initCollapsed: false,
+          },
+          fields: [
+            { name: 'image', label: 'ภาพ', type: 'upload', relationTo: 'media', required: true },
+            { name: 'alt', label: 'คำอธิบายภาพสำหรับผู้ใช้ screen reader (ถ้าเว้นว่างจะใช้คำอธิบายของไฟล์)', type: 'text', localized: true },
+            { name: 'caption', label: 'ข้อความบนภาพ (เว้นว่างได้)', type: 'text', localized: true },
+            {
+              name: 'linkUrl',
+              label: 'ลิงก์เมื่อคลิกภาพ (เว้นว่างได้ — ใส่ https://… หรือหน้าในเว็บ เช่น /th/news)',
+              type: 'text',
+              validate: (val?: string | null) => {
+                if (!val || !val.trim()) return true
+                return /^(https:\/\/|\/)/.test(val.trim()) ? true : 'ต้องขึ้นต้นด้วย https:// หรือ / (หน้าในเว็บ)'
+              },
+            },
+          ],
+        },
       ],
     },
     {
       name: 'contactInfo',
-      label: '4. ข้อมูลติดต่อสถาบัน (แสดงหน้าติดต่อเรา & ท้ายเว็บ)',
+      label: '3. ข้อมูลติดต่อสถาบัน (แสดงหน้าติดต่อเรา และท้ายเว็บ)',
       type: 'group',
       fields: [
         { name: 'address', label: 'ที่อยู่สถาบัน', type: 'textarea', localized: true },
-        { name: 'phone', label: 'หมายเลขโทรศัพท์ / โทรสาร', type: 'text', localized: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'phone', label: 'หมายเลขโทรศัพท์', type: 'text', localized: true, admin: { width: '50%', description: 'หลายหมายเลขให้คั่นด้วยเครื่องหมายจุลภาค' } },
+            { name: 'fax', label: 'หมายเลขโทรสาร', type: 'text', admin: { width: '50%' } },
+          ],
+        },
         { name: 'email', label: 'อีเมลสารบรรณ', type: 'text' },
-        { name: 'officeHours', label: 'วันและเวลาทำการ', type: 'text', localized: true },
+        {
+          name: 'openingHours',
+          label: 'วันและเวลาทำการ (เลือกจากรายการ เพิ่มได้หลายเงื่อนไข)',
+          type: 'array',
+          labels: { singular: 'เงื่อนไข', plural: 'เงื่อนไข' },
+          admin: {
+            description: 'ตัวอย่าง: เงื่อนไขที่ 1 = จันทร์–ศุกร์ เปิด 08:30–16:30 (พัก 12:00–13:00) / เงื่อนไขที่ 2 = เสาร์–อาทิตย์ ปิดทำการ ถ้าไม่เพิ่มเลย เว็บจะแสดง จันทร์–ศุกร์ 08:30–16:30',
+          },
+          fields: [
+            { name: 'days', label: 'วันที่ใช้เงื่อนไขนี้ (เลือกได้หลายวัน)', type: 'select', hasMany: true, required: true, options: DAY_OPTIONS },
+            {
+              name: 'mode',
+              label: 'สถานะ',
+              type: 'select',
+              defaultValue: 'open',
+              required: true,
+              options: [
+                { label: 'เปิดทำการ', value: 'open' },
+                { label: 'ปิดทำการ', value: 'closed' },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'openTime',
+                  label: 'เวลาเปิด',
+                  type: 'select',
+                  options: TIME_OPTIONS,
+                  defaultValue: '08:30',
+                  admin: { width: '50%', condition: (_: any, sibling: any) => sibling?.mode !== 'closed' },
+                },
+                {
+                  name: 'closeTime',
+                  label: 'เวลาปิด',
+                  type: 'select',
+                  options: TIME_OPTIONS,
+                  defaultValue: '16:30',
+                  admin: { width: '50%', condition: (_: any, sibling: any) => sibling?.mode !== 'closed' },
+                  validate: (val: any, { siblingData }: any) => {
+                    if (siblingData?.mode === 'closed') return true
+                    if (!val) return 'กรุณาเลือกเวลาปิด'
+                    if (siblingData?.openTime && val <= siblingData.openTime) return 'เวลาปิดต้องหลังเวลาเปิด'
+                    return true
+                  },
+                },
+              ],
+            },
+            {
+              name: 'hasBreak',
+              label: 'มีช่วงพักเที่ยง',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: { condition: (_: any, sibling: any) => sibling?.mode !== 'closed' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'breakStart',
+                  label: 'เริ่มพัก',
+                  type: 'select',
+                  options: TIME_OPTIONS,
+                  defaultValue: '12:00',
+                  admin: { width: '50%', condition: (_: any, sibling: any) => sibling?.mode !== 'closed' && Boolean(sibling?.hasBreak) },
+                },
+                {
+                  name: 'breakEnd',
+                  label: 'สิ้นสุดพัก',
+                  type: 'select',
+                  options: TIME_OPTIONS,
+                  defaultValue: '13:00',
+                  admin: { width: '50%', condition: (_: any, sibling: any) => sibling?.mode !== 'closed' && Boolean(sibling?.hasBreak) },
+                  validate: (val: any, { siblingData }: any) => {
+                    if (siblingData?.mode === 'closed' || !siblingData?.hasBreak) return true
+                    if (!val) return 'กรุณาเลือกเวลาสิ้นสุดพัก'
+                    if (siblingData?.breakStart && val <= siblingData.breakStart) return 'เวลาสิ้นสุดพักต้องหลังเวลาเริ่มพัก'
+                    return true
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'closedOnPublicHolidays',
+          label: 'เว้นวันหยุดราชการ (แสดงข้อความ “เว้นวันหยุดราชการ” ต่อท้าย)',
+          type: 'checkbox',
+          defaultValue: true,
+        },
+        {
+          name: 'mapEmbed',
+          label: 'แผนที่ Google Maps (วางโค้ดฝังแผนที่)',
+          type: 'textarea',
+          validate: validateMapEmbed,
+          admin: { description: MAP_EMBED_HELP },
+        },
+        {
+          name: 'mapLink',
+          label: 'ลิงก์เปิดใน Google Maps / นำทาง (เว้นว่างได้ — ถ้าเว้นว่างจะค้นหาจากที่อยู่ให้เอง)',
+          type: 'text',
+          validate: validateMapLink,
+        },
       ],
     },
   ],

@@ -1,0 +1,24 @@
+branch: main
+--- log (last 15) ---
+bc9e417 docs: เพิ่ม HANDOFF.md และสคริปต์ sync สำหรับทำงานร่วมกับ Claude
+89e1f5e ปรับ ui admin
+a8c8238 เปลี่ยน icon logo
+713e8eb ปรับ ui ใหม่
+c185cea Fix broken routes, CSP dev white screen, and remove .env/.next from git
+8cfd0f5 first commit
+156305b Initial commit
+--- status ---
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   tools/sync.ps1
+
+no changes added to commit (use "git add" and/or "git commit -a")
+--- ahead/behind origin/main (left = ours not pushed, right = theirs we do not have) ---
+0	0
+--- files different from origin/main ---
+ tools/sync.ps1 | 22 +++++++++++++---------
+ 1 file changed, 13 insertions(+), 9 deletions(-)
