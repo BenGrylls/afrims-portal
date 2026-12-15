@@ -92,6 +92,10 @@ const th: Dict = {
   tileContact: 'ติดต่อ / เดินทางมาสถาบัน',
   tileContactSub: 'ที่อยู่ เบอร์โทร และเวลาทำการ',
   clearFilters: 'ล้างตัวกรอง',
+  eventDateLabel: 'วันที่จัดกิจกรรม',
+  albumTitle: 'อัลบั้มภาพกิจกรรม ({n} รูป)',
+  newsEvent: 'ข่าวกิจกรรม',
+  readNews: 'อ่านข่าว',
   viewMap: 'ดูแผนที่',
   siteShort: 'AFRIMS',
   newsTitle: 'ข่าวประชาสัมพันธ์และกิจกรรม',
@@ -254,6 +258,10 @@ const en: Dict = {
   tileContact: 'Contact & visit us',
   tileContactSub: 'Address, phone and opening hours',
   clearFilters: 'Clear filters',
+  eventDateLabel: 'Event date',
+  albumTitle: 'Event photo album ({n} photos)',
+  newsEvent: 'News & event',
+  readNews: 'Read the news',
   viewMap: 'View map',
   siteShort: 'AFRIMS',
   newsTitle: 'News & activities',
@@ -363,4 +371,22 @@ export function dateParts(value: string | Date | null | undefined, locale: Local
   const f = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale === 'th' ? 'th-TH-u-ca-buddhist' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o }).format(d)
   return { day: f({ day: 'numeric' }), month: f({ month: 'short' }), year: f({ year: 'numeric' }) }
+}
+
+/** วันที่แบบ YYYY-MM-DD ตามเวลาไทย */
+export function dayKey(value: string | Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value))
+}
+
+/** ช่วงวันที่จัดกิจกรรม เช่น "1–2 ธันวาคม 2569" หรือวันเดียว "3 ธันวาคม 2569" */
+export function formatDateRange(start: string | Date | null | undefined, end: string | Date | null | undefined, locale: Locale): string {
+  if (!start) return ''
+  const f = (d: string | Date, o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale === 'th' ? 'th-TH-u-ca-buddhist' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o }).format(new Date(d))
+  const full = (d: string | Date) => f(d, { day: 'numeric', month: 'long', year: 'numeric' })
+  if (!end || dayKey(end) <= dayKey(start)) return full(start)
+  if (f(start, { month: 'numeric', year: 'numeric' }) === f(end, { month: 'numeric', year: 'numeric' })) {
+    return `${f(start, { day: 'numeric' })}–${f(end, { day: 'numeric' })} ${f(end, { month: 'long', year: 'numeric' })}`
+  }
+  return `${full(start)} – ${full(end)}`
 }

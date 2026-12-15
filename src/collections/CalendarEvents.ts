@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { hasModulePermission } from '../lib/rbac'
 import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook'
+import { importHolidaysHandler } from '../lib/holidayImport'
 
 export const CalendarEvents: CollectionConfig = {
   slug: 'calendar-events',
@@ -11,7 +12,9 @@ export const CalendarEvents: CollectionConfig = {
     listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',
+    components: { beforeList: ['/components/admin/HolidayImport#HolidayImport'] },
   },
+  endpoints: [{ path: '/import-holidays', method: 'post', handler: importHolidaysHandler }],
   access: {
     read: () => true,
     create: hasModulePermission('calendar'),

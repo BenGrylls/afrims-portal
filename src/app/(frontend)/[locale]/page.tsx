@@ -1,8 +1,10 @@
 import React from 'react'
 import Link from 'next/link'
 import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
-import { dateParts, formatDate, t, toLocale, type Locale } from '@/lib/i18n'
+import { dateParts, dayKey, formatDate, formatDateRange, t, toLocale, type Locale } from '@/lib/i18n'
 import { LAB_ICONS, LAB_KEYS } from '@/lib/site'
+import { loadUpcoming } from '@/lib/events'
+import { coverUrlOf } from '@/lib/media'
 import { PlateRow } from '@/components/PlateMotif'
 import { HeroSlider, type Slide } from '@/components/HeroSlider'
 
@@ -43,7 +45,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'news' } }, sort: '-publishedDate', limit: 3, locale, depth: 1 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, sort: '-createdAt', limit: 6, locale, depth: 0 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
-    safeFind({ collection: 'calendar-events', where: { eventDate: { greater_than_equal: new Date().toISOString() } }, sort: 'eventDate', limit: 3, locale, depth: 0 }),
+    getPayloadClient().then((pl) => loadUpcoming(pl, locale, 3)).catch(() => [] as any[]),
   ])
 
   const slides: Slide[] = (Array.isArray(hero.slides) ? hero.slides : [])
@@ -62,10 +64,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { href: p('/contact'), title: t(locale, 'tileContact'), sub: t(locale, 'tileContactSub'), icon: TILE_ICONS.contact },
   ]
   const [featured, ...otherNews] = news
-  const coverOf = (n: any) => {
-    const m = mediaOf(n?.mediaAttachment?.uploadedMedia)
-    return m?.mimeType?.startsWith('image/') && m.url ? m.url : null
-  }
+  const coverOf = (n: any) => coverUrlOf(n)
 
   return (
     <>
@@ -180,7 +179,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <img src={coverOf(featured)!} alt="" className="h-full w-full object-cover" />
                   )}
                 </span>
-                <time dateTime={featured.publishedDate || featured.createdAt} className="mt-4 block text-[0.9375rem] text-muted">{formatDate(featured.publishedDate || featured.createdAt, locale)}</time>
+                <time dateTime={featured.publishedDate || featured.createdAt} className="mt-4 block text-[0.9375rem] text-muted">{featured.eventDate ? formatDateRange(featured.eventDate, featured.eventEndDate, locale) : formatDate(featured.publishedDate || featured.createdAt, locale)}</time>
                 <span className="mt-1 block font-heading text-xl font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 sm:text-2xl">{featured.title}</span>
                 {featured.summary && <span className="mt-2 line-clamp-3 block text-[1.0625rem] text-muted">{featured.summary}</span>}
               </Link>
@@ -196,7 +195,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                           )}
                         </span>
                         <span className="min-w-0">
-                          <time dateTime={n.publishedDate || n.createdAt} className="block text-[0.9375rem] text-muted">{formatDate(n.publishedDate || n.createdAt, locale, 'short')}</time>
+                          <time dateTime={n.publishedDate || n.createdAt} className="block text-[0.9375rem] text-muted">{n.eventDate ? formatDateRange(n.eventDate, n.eventEndDate, locale) : formatDate(n.publishedDate || n.createdAt, locale, 'short')}</time>
                           <span className="row-title line-clamp-3 block font-heading font-bold leading-snug">{n.title}</span>
                         </span>
                       </Link>
@@ -280,16 +279,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ) : (
               <ul className="rows">
                 {events.map((e) => {
-                  const l = dateParts(e.eventDate, locale)
-                  const holiday = e.eventType === 'public_holiday'
+                  const l = dateParts(e.start, locale)
+                  const holiday = e.type === 'public_holiday'
                   return (
-                    <li key={e.id} className="flex items-center gap-4 px-1 py-4 sm:px-3">
-                      <time dateTime={e.eventDate} className="date-leaf" aria-label={formatDate(e.eventDate, locale)}>
+                    <li key={e.key} className="flex items-center gap-4 px-1 py-4 sm:px-3">
+                      <time dateTime={e.start} className="date-leaf" aria-label={formatDateRange(e.start, e.end, locale)}>
                         <span className="font-heading text-2xl font-bold leading-none text-brand" aria-hidden="true">{l.day}</span>
                         <span className="mt-1 text-[0.9375rem] leading-none text-muted" aria-hidden="true">{l.month}</span>
                       </time>
-                      <p className="min-w-0 flex-1 font-medium">{e.title}</p>
-                      <span className={`badge shrink-0 ${holiday ? '!bg-danger-soft !text-danger' : ''}`}>{holiday ? t(locale, 'holiday') : t(locale, 'instEvent')}</span>
+                      <p className="min-w-0 flex-1 font-medium">
+                        {e.type === 'news' ? <Link href={p(`/news/${e.newsId}`)} className="text-ink underline-offset-4 hover:underline">{e.title}</Link> : e.title}
+                        {e.end && dayKey(e.end) > dayKey(e.start) && <span className="block text-[0.9375rem] font-normal text-muted">{formatDateRange(e.start, e.end, locale)}</span>}
+                      </p>
+                      <span className={`badge shrink-0 ${holiday ? '!bg-danger-soft !text-danger' : ''}`}>{holiday ? t(locale, 'holiday') : e.type === 'news' ? t(locale, 'newsEvent') : t(locale, 'instEvent')}</span>
                     </li>
                   )
                 })}

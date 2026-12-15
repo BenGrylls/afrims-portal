@@ -1,8 +1,9 @@
 import React from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getPayloadClient, mediaOf } from '@/lib/data'
-import { formatDate, t, toLocale } from '@/lib/i18n'
+import { getPayloadClient } from '@/lib/data'
+import { formatDate, formatDateRange, t, toLocale } from '@/lib/i18n'
+import { coverUrlOf } from '@/lib/media'
 import { PageHeader, PageBody } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 
@@ -42,17 +43,21 @@ export default async function NewsIndex({
         ) : (
           <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {res.docs.map((n: any) => {
-              const cover = mediaOf(n.mediaAttachment?.uploadedMedia)
+              const cover = coverUrlOf(n)
               return (
                 <li key={n.id}>
                   <Link href={`/${locale}/news/${n.id}`} className="group block h-full text-ink no-underline">
-                    <span className="block aspect-[16/10] overflow-hidden rounded-xl bg-line">
-                      {cover?.mimeType?.startsWith('image/') && cover.url && (
+                    <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-line">
+                      {cover && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cover.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
                       )}
+                      {/* ป้ายวันที่ทับมุมรูป: ใช้วันที่จัดกิจกรรม ถ้าไม่มีใช้วันที่เผยแพร่ */}
+                      <time dateTime={n.eventDate || n.publishedDate || n.createdAt} className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-dark/90 px-2.5 py-1 text-[0.9375rem] font-semibold text-dark-fg">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                        {n.eventDate ? formatDateRange(n.eventDate, n.eventEndDate, locale) : formatDate(n.publishedDate || n.createdAt, locale)}
+                      </time>
                     </span>
-                    <time dateTime={n.publishedDate || n.createdAt} className="mt-3 block text-[0.9375rem] text-muted">{formatDate(n.publishedDate || n.createdAt, locale)}</time>
                     <span className="mt-1 line-clamp-3 block font-heading text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{n.title}</span>
                     <span className="mt-2 line-clamp-3 block text-[1rem] text-muted">{n.summary}</span>
                   </Link>

@@ -49,12 +49,37 @@ export const ProjectsAndReports: CollectionConfig = {
       label: 'วันที่เผยแพร่ (ใช้เรียงลำดับและแสดงบนข่าว — ถ้าเว้นว่างจะใช้วันที่สร้างรายการ)',
       type: 'date',
     },
+    {
+      name: 'eventDate',
+      label: 'วันที่จัดกิจกรรม (ถ้ากรอก ข่าวนี้จะขึ้นในหน้าปฏิทินอัตโนมัติ โดยไม่ต้องไปสร้างในปฏิทิน)',
+      type: 'date',
+      admin: { condition: (data) => data?.itemType === 'news', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+    },
+    {
+      name: 'eventEndDate',
+      label: 'ถึงวันที่ (ถ้ากิจกรรมมีหลายวัน — เว้นว่างได้ถ้าจัดวันเดียว)',
+      type: 'date',
+      admin: { condition: (data) => data?.itemType === 'news', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+      validate: (val: unknown, { siblingData }: { siblingData?: any }) => {
+        if (!val || !siblingData?.eventDate) return true
+        return new Date(val as string) >= new Date(siblingData.eventDate) || 'วันสิ้นสุดต้องไม่ก่อนวันที่จัดกิจกรรม'
+      },
+    },
     { name: 'tag', label: 'ป้ายกำกับ / ปี พ.ศ. (เช่น RESEARCH หรือ 2568)', type: 'text', required: true },
     { name: 'title', label: 'ชื่อโครงการ / ชื่อรายงาน / หัวข้อข่าว', type: 'text', localized: true, required: true },
     { name: 'summary', label: 'คำอธิบายย่อ (แสดงบนการ์ดหน้าแรก)', type: 'textarea', localized: true, required: true },
     { name: 'content', label: 'เนื้อหาบทความฉบับเต็ม', type: 'richText', localized: true },
     { name: 'externalUrl', label: 'ลิงก์ไปยังระบบงาน/เว็บไซต์ภายนอก (ถ้ามี)', type: 'text' },
     mediaEmbedGroup,
+    {
+      name: 'album',
+      label: 'อัลบั้มภาพกิจกรรม (เลือกได้หลายรูปพร้อมกัน — ลากสลับลำดับได้)',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      filterOptions: { mimeType: { contains: 'image/' } },
+      admin: { condition: (data) => data?.itemType === 'news' },
+    },
     {
       name: 'pdfDocument',
       label: 'แนบไฟล์ PDF รายงานประจำปี / เอกสารโครงการ (แสดงเป็นรูปภาพทีละหน้า + ดาวน์โหลดได้)',

@@ -472,6 +472,8 @@ export interface ProjectsAndReport {
    */
   itemType: 'project' | 'annual_report' | 'news';
   publishedDate?: string | null;
+  eventDate?: string | null;
+  eventEndDate?: string | null;
   tag: string;
   title: string;
   summary: string;
@@ -495,6 +497,7 @@ export interface ProjectsAndReport {
     uploadedMedia?: (number | null) | Media;
     externalVideoUrl?: string | null;
   };
+  album?: (number | Media)[] | null;
   pdfDocument?: (number | null) | Media;
   renderedPdfPageUrls?:
     | {
@@ -900,6 +903,8 @@ export interface DivisionsSelect<T extends boolean = true> {
 export interface ProjectsAndReportsSelect<T extends boolean = true> {
   itemType?: T;
   publishedDate?: T;
+  eventDate?: T;
+  eventEndDate?: T;
   tag?: T;
   title?: T;
   summary?: T;
@@ -911,6 +916,7 @@ export interface ProjectsAndReportsSelect<T extends boolean = true> {
         uploadedMedia?: T;
         externalVideoUrl?: T;
       };
+  album?: T;
   pdfDocument?: T;
   renderedPdfPageUrls?: T;
   updatedAt?: T;

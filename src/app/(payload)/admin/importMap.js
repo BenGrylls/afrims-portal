@@ -22,6 +22,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { PrefillItemType as PrefillItemType_28f52eba464ca2fcab312eb75b7c0e7e } from '../../../components/admin/PrefillItemType'
+import { HolidayImport as HolidayImport_1afc3ac213d02d9f3afaf72ab303d435 } from '../../../components/admin/HolidayImport'
 import { AdminNav as AdminNav_231477f0faa4368be46fd47ffb9da4d9 } from '../../../components/admin/AdminNav'
 import { AfrimsIcon as AfrimsIcon_3d75f0ee40bf1ec4dc8da43984840a07 } from '../../../components/admin/AfrimsIcon'
 import { AfrimsLogo as AfrimsLogo_52183cb226c79bf9940f5797c41fec56 } from '../../../components/admin/AfrimsLogo'
@@ -54,6 +55,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/PrefillItemType#PrefillItemType": PrefillItemType_28f52eba464ca2fcab312eb75b7c0e7e,
+  "/components/admin/HolidayImport#HolidayImport": HolidayImport_1afc3ac213d02d9f3afaf72ab303d435,
   "/components/admin/AdminNav#AdminNav": AdminNav_231477f0faa4368be46fd47ffb9da4d9,
   "/components/admin/AfrimsIcon#AfrimsIcon": AfrimsIcon_3d75f0ee40bf1ec4dc8da43984840a07,
   "/components/admin/AfrimsLogo#AfrimsLogo": AfrimsLogo_52183cb226c79bf9940f5797c41fec56,
