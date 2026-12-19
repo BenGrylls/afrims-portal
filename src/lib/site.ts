@@ -34,7 +34,7 @@ export interface NavLink { label: string; href: string }
 export interface NavGroup { id: string; label: string; href?: string; children?: NavLink[] }
 
 /** โครงสร้างเมนูหลัก — ทุกรายการเป็นลิงก์จริง (มี URL, แชร์ได้, ค้นหาได้) */
-export function buildNav(locale: Locale): NavGroup[] {
+export function buildNav(locale: Locale, divisions: { slug: string; title: string }[] = []): NavGroup[] {
   const p = (path: string) => `/${locale}${path}`
   return [
     { id: 'home', label: t(locale, 'home'), href: p('') },
@@ -54,7 +54,7 @@ export function buildNav(locale: Locale): NavGroup[] {
     {
       id: 'units',
       label: t(locale, 'units'),
-      children: DIVISION_SLUGS.map((s) => ({ label: t(locale, DIV_KEY[s]), href: p(`/divisions/${s}`) })),
+      children: divisions.map((d) => ({ label: d.title, href: p(`/divisions/${d.slug}`) })),
     },
     {
       id: 'labs',

@@ -19,9 +19,8 @@ export default async function ExecutivesPage({ params }: { params: Promise<{ loc
   const recordType = type === 'directory' ? 'directory' : 'current'
   const payload = await getPayloadClient()
   const res = await payload.find({
-    collection: 'executives',
-    where: { recordType: { equals: recordType } },
-    sort: 'orderNumber', // เรียงตามลำดับที่กำหนดใน CMS (ปัจจุบัน → อดีต)
+    collection: (type === 'directory' ? 'past-executives' : 'executives') as any,
+    sort: type === 'directory' ? '-orderNumber' : 'orderNumber', // เรียงตามลำดับที่กำหนดใน CMS (ปัจจุบัน → อดีต)
     locale,
     limit: 100,
     depth: 1,

@@ -12,6 +12,8 @@ import './globals.css'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SplashModal } from '@/components/SplashModal'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
 import { getSettings, isMourning, mediaOf } from '@/lib/data'
 import { t, toLocale } from '@/lib/i18n'
 import { buildNav } from '@/lib/site'
@@ -39,7 +41,13 @@ export default async function FrontendLayout({
   params: Promise<{ locale: string }>
 }) {
   const locale = toLocale((await params).locale)
-  const settings = await getSettings(locale)
+  const [settings, divDocs] = await Promise.all([
+    getSettings(locale),
+    getPayload({ config }).then((pl) => pl.find({ collection: 'divisions', sort: 'orderNumber', limit: 50, locale, depth: 0 })).then((r) => r.docs).catch(() => [] as any[]),
+  ])
+  const divisions = (divDocs as any[])
+    .filter((d) => d?.slug && d?.title)
+    .map((d) => ({ slug: String(d.slug), title: String(d.title) }))
   const labels: Record<string, string> = {}
   for (const k of ['siteName', 'siteNameEn', 'siteShort', 'govSite', 'fontSize', 'fontSmaller', 'fontNormal', 'fontLarger', 'contrast', 'language', 'menu', 'menuOpen', 'menuClose', 'mainNav', 'home', 'labsShort', 'logoAlt']) {
     labels[k] = t(locale, k)
@@ -54,7 +62,7 @@ export default async function FrontendLayout({
         <a href="#main" className="skip-link">{t(locale, 'skip')}</a>
         <SiteHeader
           locale={locale}
-          nav={buildNav(locale)}
+          nav={buildNav(locale, divisions)}
           logoUrl={mediaOf(settings?.logo)?.url}
           ctaHref={`/${locale}/labs/infectious`}
           labels={labels}

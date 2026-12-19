@@ -66,7 +66,8 @@ export const NAV_GROUPS: AdminGroup[] = [
     label: 'ข้อมูลหน่วยงาน',
     items: [
       { id: 'labs', label: 'บริการตรวจแล็บและราคา', icon: 'flask', href: `${C}/lab-articles`, module: 'labs' },
-      { id: 'executives', label: 'ผู้บังคับบัญชา', icon: 'people', href: `${C}/executives`, module: 'executives' },
+      { id: 'executives', label: 'ผู้บังคับบัญชาปัจจุบัน', icon: 'people', href: `${C}/executives`, module: 'executives' },
+      { id: 'past-executives', label: 'ทำเนียบผู้บังคับบัญชา', icon: 'people', href: `${C}/past-executives`, module: 'executives' },
       { id: 'divisions', label: 'หน่วยงานภายใน', icon: 'building', href: `${C}/divisions`, module: 'divisions' },
       { id: 'about', label: 'เกี่ยวกับเรา', icon: 'info', href: `${G}/about-pages`, module: 'about' },
       { id: 'links', label: 'ลิงก์หน่วยงานที่เกี่ยวข้อง', icon: 'link', href: `${C}/external-links`, module: 'projects' },
@@ -146,7 +147,8 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
     section: 'เกี่ยวกับสถาบัน',
     rows: [
       { page: 'เกี่ยวกับเรา (4 หน้า)', view: '/about/history', what: 'ประวัติ โครงสร้างองค์กร วิสัยทัศน์ วัฒนธรรมองค์กร', editLabel: 'แก้ข้อมูล', editHref: `${G}/about-pages`, module: 'about' },
-      { page: 'ผู้บังคับบัญชา', view: '/executives/current', what: 'รูป ชื่อ ตำแหน่ง และทำเนียบย้อนหลัง', editLabel: 'แก้รายชื่อ', editHref: `${C}/executives`, module: 'executives' },
+      { page: 'ผู้บังคับบัญชาปัจจุบัน', view: '/executives/current', what: 'รูป ชื่อ และตำแหน่งผู้บังคับบัญชาปัจจุบัน', editLabel: 'แก้รายชื่อ', editHref: `${C}/executives`, module: 'executives' },
+  { page: 'ทำเนียบผู้บังคับบัญชา', view: '/executives/directory', what: 'ทำเนียบผู้บังคับบัญชาตั้งแต่อดีตถึงปัจจุบัน', editLabel: 'แก้ทำเนียบ', editHref: `${C}/past-executives`, module: 'executives' },
       { page: 'หน่วยงานภายใน', view: '/divisions/research', what: 'ภารกิจ ผังผู้บริหาร แผนกย่อย และเอกสาร (เพิ่ม/ลบกองได้อิสระ)', editLabel: 'แก้หน่วยงาน', editHref: `${C}/divisions`, module: 'divisions' },
     ],
   },

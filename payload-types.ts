@@ -73,6 +73,7 @@ export interface Config {
     procurements: Procurement;
     newsletters: Newsletter;
     executives: Executive;
+    'past-executives': PastExecutive;
     divisions: Division;
     'projects-and-reports': ProjectsAndReport;
     news: News;
@@ -92,6 +93,7 @@ export interface Config {
     procurements: ProcurementsSelect<false> | ProcurementsSelect<true>;
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     executives: ExecutivesSelect<false> | ExecutivesSelect<true>;
+    'past-executives': PastExecutivesSelect<false> | PastExecutivesSelect<true>;
     divisions: DivisionsSelect<false> | DivisionsSelect<true>;
     'projects-and-reports': ProjectsAndReportsSelect<false> | ProjectsAndReportsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
@@ -432,7 +434,7 @@ export interface Newsletter {
   createdAt: string;
 }
 /**
- * แสดงที่หน้า “ผู้บังคับบัญชา” และ “ทำเนียบผู้บังคับบัญชา” — เลือกประเภทรายการในฟอร์ม
+ * รายชื่อผู้บังคับบัญชาปัจจุบัน (แสดงที่หน้า “ผู้บังคับบัญชา”)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "executives".
@@ -445,6 +447,9 @@ export interface Executive {
   position: string;
   termPeriod?: string | null;
   mediaAttachment?: {
+    /**
+     * แนะนำภาพแนวตั้ง สัดส่วน 3:4 หรือ 4:5 (ระบบย่อขนาดเป็น WebP อัตโนมัติ)
+     */
     uploadedMedia?: (number | null) | Media;
     externalVideoUrl?: string | null;
   };
@@ -452,22 +457,47 @@ export interface Executive {
   createdAt: string;
 }
 /**
- * แสดงที่หน้า กองอำนวยการ กองวิจัย กองวิเคราะห์ และหน่วยงานอื่น ๆ
+ * ทำเนียบผู้บังคับบัญชาตั้งแต่อดีตถึงปัจจุบัน (แสดงที่หน้า “ทำเนียบผู้บังคับบัญชา”)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "past-executives".
+ */
+export interface PastExecutive {
+  id: number;
+  /**
+   * เช่น 26 (เรียงเลขมากสุดขึ้นก่อน)
+   */
+  orderNumber: number;
+  termPeriod?: string | null;
+  fullName: string;
+  position: string;
+  mediaAttachment?: {
+    /**
+     * แนะนำภาพแนวตั้ง สัดส่วน 3:4 หรือ 4:5 (ระบบย่อขนาดเป็น WebP อัตโนมัติ)
+     */
+    uploadedMedia?: (number | null) | Media;
+    externalVideoUrl?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * แสดงที่หน้าหน่วยงานภายใน (ระบบรันลำดับเมนูและแปลชื่อภาษาอังกฤษให้อัตโนมัติหากเว้นว่าง)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "divisions".
  */
 export interface Division {
   id: number;
+  slug?: string | null;
   /**
-   * ใช้เป็นชื่อลิงก์ เช่น /divisions/admin (สามารถเพิ่มหน่วยงานใหม่ หรือแก้ไข/ลบได้อิสระ)
+   * ระบบจะแปลเก็บลงช่องภาษาอังกฤษให้อัตโนมัติ (สามารถสลับไปโหมด English เพื่อแก้ไขเองได้ภายหลัง)
    */
-  slug: string;
+  title: string;
   /**
-   * ตัวเลขน้อยจะขึ้นก่อน (เช่น 1 = กองอำนวยการ, 2 = กองวิจัย, 3 = กองวิเคราะห์, 4 = หน่วยงานอื่น ๆ)
+   * เว้นว่างเพื่อให้รันต่อท้ายอัตโนมัติ
    */
   orderNumber?: number | null;
-  title: string;
   summary?: string | null;
   overview?: {
     root: {
@@ -712,6 +742,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'executives';
         value: number | Executive;
+      } | null)
+    | ({
+        relationTo: 'past-executives';
+        value: number | PastExecutive;
       } | null)
     | ({
         relationTo: 'divisions';
@@ -1004,12 +1038,30 @@ export interface ExecutivesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "past-executives_select".
+ */
+export interface PastExecutivesSelect<T extends boolean = true> {
+  orderNumber?: T;
+  termPeriod?: T;
+  fullName?: T;
+  position?: T;
+  mediaAttachment?:
+    | T
+    | {
+        uploadedMedia?: T;
+        externalVideoUrl?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "divisions_select".
  */
 export interface DivisionsSelect<T extends boolean = true> {
   slug?: T;
-  orderNumber?: T;
   title?: T;
+  orderNumber?: T;
   summary?: T;
   overview?: T;
   subUnits?:

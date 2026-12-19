@@ -14,6 +14,7 @@ import { LabArticles } from './collections/LabArticles'
 import { Procurements } from './collections/Procurements'
 import { Newsletters } from './collections/Newsletters'
 import { Executives } from './collections/Executives'
+import { PastExecutives } from './collections/PastExecutives'
 import { Divisions } from './collections/Divisions'
 import { ProjectsAndReports } from './collections/ProjectsAndReports'
 import { News } from './collections/News'
@@ -78,6 +79,7 @@ export default buildConfig({
     LabArticles,
     Procurements, Newsletters,
     Executives,
+    PastExecutives,
     Divisions,
     ProjectsAndReports, News,
     ExternalLinks,
