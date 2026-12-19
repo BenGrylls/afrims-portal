@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     'lab-articles': LabArticle;
     procurements: Procurement;
+    newsletters: Newsletter;
     executives: Executive;
     divisions: Division;
     'projects-and-reports': ProjectsAndReport;
@@ -88,6 +89,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'lab-articles': LabArticlesSelect<false> | LabArticlesSelect<true>;
     procurements: ProcurementsSelect<false> | ProcurementsSelect<true>;
+    newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     executives: ExecutivesSelect<false> | ExecutivesSelect<true>;
     divisions: DivisionsSelect<false> | DivisionsSelect<true>;
     'projects-and-reports': ProjectsAndReportsSelect<false> | ProjectsAndReportsSelect<true>;
@@ -150,7 +152,7 @@ export interface User {
   fullName: string;
   role: 'super_admin' | 'admin' | 'approver' | 'staff';
   /**
-   * Super Admin และผู้ดูแลระบบ (Admin) สามารถติ๊กเลือกเมนูที่อนุญาตให้ผู้ใช้นี้เข้าถึงและแก้ไขได้
+   * เลือกเมนูที่อนุญาตให้เจ้าหน้าที่หรือผู้อนุมัติเข้าถึงและแก้ไขได้ (Admin และ Super Admin มีสิทธิ์ครบทุกเมนูอัตโนมัติ)
    */
   permissions?:
     | (
@@ -414,6 +416,25 @@ export interface Procurement {
   createdAt: string;
 }
 /**
+ * รวมจดหมายข่าว สารประชาสัมพันธ์ และสื่อเผยแพร่ของสถาบัน (แสดงผลเป็น PDF ไร้โฆษณาที่หน้า /newsletter)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters".
+ */
+export interface Newsletter {
+  id: number;
+  title: string;
+  fiscalYear: string;
+  issueNumber?: string | null;
+  publishedDate?: string | null;
+  status: 'published' | 'draft';
+  coverImage?: (number | null) | Media;
+  summary?: string | null;
+  pdfDocument: number | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * แสดงที่หน้า “ผู้บังคับบัญชา” และ “ทำเนียบผู้บังคับบัญชา” — เลือกประเภทรายการในฟอร์ม
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -644,6 +665,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'procurements';
         value: number | Procurement;
+      } | null)
+    | ({
+        relationTo: 'newsletters';
+        value: number | Newsletter;
       } | null)
     | ({
         relationTo: 'executives';
@@ -895,6 +920,22 @@ export interface ProcurementsSelect<T extends boolean = true> {
   pdfFile?: T;
   externalUrl?: T;
   renderedPdfPageUrls?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters_select".
+ */
+export interface NewslettersSelect<T extends boolean = true> {
+  title?: T;
+  fiscalYear?: T;
+  issueNumber?: T;
+  publishedDate?: T;
+  status?: T;
+  coverImage?: T;
+  summary?: T;
+  pdfDocument?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -34,10 +34,10 @@ export default async function NewsletterPage({
       ? 'รวมจดหมายข่าว สารประชาสัมพันธ์ และสื่อเผยแพร่ของสถาบัน (เปิดอ่านและดาวน์โหลด PDF ได้โดยตรง ไร้โฆษณา)'
       : 'Official newsletters and public relations publications — read online or download PDFs directly.'
 
-  const baseFilter: any[] = [{ status: { equals: 'published' } }, { category: { equals: 'newsletter' } }]
+  const baseFilter: any[] = [{ status: { equals: 'published' } }]
 
   const yearsRes = await payload.find({
-    collection: 'procurements',
+    collection: 'newsletters' as any,
     where: { and: baseFilter },
     select: { fiscalYear: true },
     pagination: false,
@@ -57,7 +57,7 @@ export default async function NewsletterPage({
   if (q) and.push({ title: { contains: q } })
 
   const res = await payload.find({
-    collection: 'procurements',
+    collection: 'newsletters' as any,
     where: { and },
     sort: '-publishedDate',
     page,

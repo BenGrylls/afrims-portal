@@ -12,6 +12,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { LabArticles } from './collections/LabArticles'
 import { Procurements } from './collections/Procurements'
+import { Newsletters } from './collections/Newsletters'
 import { Executives } from './collections/Executives'
 import { Divisions } from './collections/Divisions'
 import { ProjectsAndReports } from './collections/ProjectsAndReports'
@@ -70,7 +71,7 @@ export default buildConfig({
     Users,
     Media,
     LabArticles,
-    Procurements,
+    Procurements, Newsletters,
     Executives,
     Divisions,
     ProjectsAndReports,

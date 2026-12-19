@@ -4,26 +4,26 @@ export type ModuleKey =
   | 'site_settings' // หน้าแรก, แบนเนอร์, ข้อมูลติดต่อเรา
   | 'about'         // เกี่ยวกับเรา (4 หน้าย่อย)
   | 'executives'    // ผู้บริหาร & ทำเนียบ
-  | 'divisions'     // หน่วยงานภายใน (4 กอง)
-  | 'labs'          // การตรวจทางห้องปฏิบัติการ (5 หน้าย่อย)
-  | 'procurement'   // ประกาศจัดซื้อจัดจ้าง (6 หมวด)
+  | 'divisions'     // หน่วยงานภายใน
+  | 'labs'          // บริการตรวจทางห้องปฏิบัติการและอัตราค่าบริการ
+  | 'procurement'   // ประกาศจัดซื้อจัดจ้าง & สื่อประชาสัมพันธ์/จดหมายข่าว
   | 'approval'      // สิทธิ์อนุมัติเผยแพร่ (Publish)
-  | 'projects'      // โครงการเด่น, รายงานประจำปี & ลิงก์ภายนอก
+  | 'projects'      // ข่าวประชาสัมพันธ์, รายงานประจำปี, โครงการเด่น & ลิงก์ภายนอก
   | 'calendar'      // ปฏิทินกิจกรรม
-  | 'users'         // จัดการผู้ใช้งานและกำหนดสิทธิ์
+  | 'users'         // จัดการผู้ใช้งานและกำหนดสิทธิ์ (สงวนเฉพาะ Admin/Super Admin)
   | 'audit'         // ดูบันทึก Audit Log
 
 export const ALL_MODULE_OPTIONS: { label: string; value: ModuleKey }[] = [
   { label: 'หน้าแรก, แบนเนอร์ & ข้อมูลติดต่อเรา', value: 'site_settings' },
   { label: 'เกี่ยวกับเรา (4 หน้าย่อย)', value: 'about' },
   { label: 'ผู้บริหาร & ทำเนียบผู้บังคับบัญชา', value: 'executives' },
-  { label: 'หน่วยงานภายใน (4 กองงาน)', value: 'divisions' },
-  { label: 'การตรวจทางห้องปฏิบัติการ (5 หน้าย่อย)', value: 'labs' },
-  { label: 'ประกาศจัดซื้อจัดจ้าง (6 หมวดย่อย)', value: 'procurement' },
+  { label: 'หน่วยงานภายใน (ภารกิจ ผังผู้บริหาร แผนกย่อย)', value: 'divisions' },
+  { label: 'บริการตรวจทางห้องปฏิบัติการและอัตราค่าบริการ', value: 'labs' },
+  { label: 'ประกาศจัดซื้อจัดจ้าง & สื่อประชาสัมพันธ์/จดหมายข่าว', value: 'procurement' },
   { label: 'อนุมัติการเผยแพร่ข้อมูล (Approver)', value: 'approval' },
-  { label: 'โครงการเด่น, รายงานประจำปี & ลิงก์ภายนอก', value: 'projects' },
+  { label: 'ข่าวประชาสัมพันธ์, รายงานประจำปี, โครงการเด่น & ลิงก์ภายนอก', value: 'projects' },
   { label: 'ปฏิทินกิจกรรม', value: 'calendar' },
-  { label: 'จัดการผู้ใช้งานและกำหนดสิทธิ์ (Admin/Super Admin)', value: 'users' },
+  { label: 'จัดการผู้ใช้งานและกำหนดสิทธิ์ (สงวนเฉพาะ Admin/Super Admin)', value: 'users' },
   { label: 'ดูบันทึกการใช้งาน (Audit Log)', value: 'audit' },
 ]
 

@@ -54,11 +54,12 @@ export const NAV_GROUPS: AdminGroup[] = [
     id: 'daily',
     label: 'งานที่ทำบ่อย',
     items: [
-      { id: 'news', label: 'ข่าวประชาสัมพันธ์', icon: 'news', href: `${C}/projects-and-reports?where[itemType][equals]=news`, matchQuery: 'news', defaultForBase: true, module: 'projects' },
+      { id: 'news', label: 'ข่าวประชาสัมพันธ์', icon: 'news', href: `${C}/projects-and-reports?where[itemType][equals]=news`, matchQuery: '[equals]=news', defaultForBase: true, module: 'projects' },
       { id: 'procurement', label: 'ประกาศจัดซื้อจัดจ้าง', icon: 'doc', href: `${C}/procurements`, module: 'procurement' },
+      { id: 'newsletter', label: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', icon: 'doc', href: `${C}/newsletters`, module: 'projects' },
       { id: 'calendar', label: 'ปฏิทินกิจกรรม', icon: 'calendar', href: `${C}/calendar-events`, module: 'calendar' },
-      { id: 'reports', label: 'รายงานประจำปี', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, matchQuery: 'annual_report', module: 'projects' },
-      { id: 'projects', label: 'โครงการเด่น', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=project`, matchQuery: 'project', module: 'projects' },
+      { id: 'reports', label: 'รายงานประจำปี', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, matchQuery: '[equals]=annual_report', module: 'projects' },
+      { id: 'projects', label: 'โครงการเด่น', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=project`, matchQuery: '[equals]=project', module: 'projects' },
     ],
   },
   {
@@ -101,8 +102,9 @@ export interface QuickTask {
 export const QUICK_TASKS: QuickTask[] = [
   { id: 'news', label: 'ลงข่าวประชาสัมพันธ์', hint: 'ใส่หัวข้อ เนื้อหา และรูปปกในช่อง “สื่อประกอบ” แล้วกดบันทึก', href: `${C}/projects-and-reports/create?itemType=news`, module: 'projects' },
   { id: 'procurement', label: 'ลงประกาศจัดซื้อจัดจ้าง', hint: 'แนบ PDF เลือกหมวด แล้วตั้งสถานะเป็น “เผยแพร่”', href: `${C}/procurements/create`, module: 'procurement' },
+  { id: 'newsletter', label: 'ลงสื่อประชาสัมพันธ์ / จดหมายข่าว', hint: 'ใส่ชื่อฉบับ ปีงบประมาณ แนบไฟล์ PDF แล้วกดบันทึก', href: `${C}/newsletters/create`, module: 'projects' },
   { id: 'calendar', label: 'เพิ่มกิจกรรมในปฏิทิน', hint: 'กิจกรรมของสถาบันหรือวันหยุดราชการ', href: `${C}/calendar-events/create`, module: 'calendar' },
-  { id: 'labs', label: 'แก้อัตราค่าบริการตรวจ', hint: 'เลือกบริการที่ต้องการ แล้วแก้ตารางราคา', href: `${C}/lab-articles`, module: 'labs' },
+  { id: 'labs', label: 'แก้อัตราค่าบริการตรวจ', hint: 'เลือกบริการที่ต้องการ แล้วแก้ตารางราคาหรือเปิด-ปิดกล่องส่งตัวอย่าง', href: `${C}/lab-articles`, module: 'labs' },
   { id: 'banner', label: 'เปลี่ยนภาพสไลด์หรือหน้าต่างวันสำคัญ', hint: 'ภาพประชาสัมพันธ์หน้าแรก และโหมดไว้อาลัย (ทั้งเว็บเป็นขาวดำ)', href: `${G}/site-settings`, module: 'site_settings' },
 ]
 
@@ -128,16 +130,17 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
   {
     section: 'ข่าวและเอกสาร',
     rows: [
-      { page: 'ข่าวประชาสัมพันธ์', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/projects-and-reports?where[itemType][equals]=news`, module: 'projects' },
+      { page: 'ข่าวประชาสัมพันธ์', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่จัดกิจกรรม/เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/projects-and-reports?where[itemType][equals]=news`, module: 'projects' },
       { page: 'รายงานและโครงการ', view: '/reports', what: 'รายงานประจำปี (PDF) และโครงการเด่น', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
-      { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศ 6 หมวด ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
+      { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศจัดซื้อจัดจ้าง ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
+      { page: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', view: '/newsletter', what: 'จดหมายข่าวและสารประชาสัมพันธ์ (PDF ไร้โฆษณา)', editLabel: 'แก้จดหมายข่าว', editHref: `${C}/newsletters`, module: 'projects' },
       { page: 'ปฏิทินกิจกรรม', view: '/calendar', what: 'กิจกรรมของสถาบันและวันหยุดราชการ', editLabel: 'แก้ปฏิทิน', editHref: `${C}/calendar-events`, module: 'calendar' },
     ],
   },
   {
     section: 'บริการตรวจทางห้องปฏิบัติการ',
     rows: [
-      { page: 'บริการตรวจ 5 หมวด', view: '/labs/infectious', what: 'รายละเอียดการรับตรวจ ตารางราคา เอกสารแนบ', editLabel: 'แก้บริการ', editHref: `${C}/lab-articles`, module: 'labs' },
+      { page: 'บริการตรวจ 5 หมวด', view: '/labs/infectious', what: 'รายละเอียดการรับตรวจ ตารางราคา เอกสารแนบ กล่องส่งตัวอย่าง', editLabel: 'แก้บริการ', editHref: `${C}/lab-articles`, module: 'labs' },
     ],
   },
   {
@@ -145,7 +148,7 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
     rows: [
       { page: 'เกี่ยวกับเรา (4 หน้า)', view: '/about/history', what: 'ประวัติ โครงสร้างองค์กร วิสัยทัศน์ วัฒนธรรมองค์กร', editLabel: 'แก้ข้อมูล', editHref: `${G}/about-pages`, module: 'about' },
       { page: 'ผู้บังคับบัญชา', view: '/executives/current', what: 'รูป ชื่อ ตำแหน่ง และทำเนียบย้อนหลัง', editLabel: 'แก้รายชื่อ', editHref: `${C}/executives`, module: 'executives' },
-      { page: 'หน่วยงานภายใน (4 กอง)', view: '/divisions/research', what: 'ภารกิจ แผนก และหน่วยงานย่อย', editLabel: 'แก้หน่วยงาน', editHref: `${C}/divisions`, module: 'divisions' },
+      { page: 'หน่วยงานภายใน', view: '/divisions/research', what: 'ภารกิจ ผังผู้บริหาร แผนกย่อย และเอกสาร (เพิ่ม/ลบกองได้อิสระ)', editLabel: 'แก้หน่วยงาน', editHref: `${C}/divisions`, module: 'divisions' },
     ],
   },
 ]

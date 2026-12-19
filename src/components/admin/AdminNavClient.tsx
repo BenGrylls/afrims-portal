@@ -1,4 +1,5 @@
 'use client'
+
 import React from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Link, Logout, useNav, usePreferences } from '@payloadcms/ui'
@@ -12,8 +13,7 @@ export function AdminNavClient({ groups, userName, roleLabel }: { groups: AdminG
   const pathname = usePathname() || ''
   const search = decodeURIComponent(useSearchParams()?.toString() || '')
 
-  // Payload ปิดเมนูอัตโนมัติเมื่อหน้าจอกว้าง ≤ 1440px (โน้ตบุ๊กส่วนใหญ่)
-  // ที่นี่ให้เปิดไว้เมื่อจอกว้างกว่า 1024px เว้นแต่ผู้ใช้เคยกดปิดเอง (เก็บเป็นค่าที่ผู้ใช้ตั้ง)
+  // เปิดเมนูอัตโนมัติบนหน้าจอ > 1024px เว้นแต่ผู้ใช้เคยกดปิดเอง
   React.useEffect(() => {
     if (!hydrated || typeof window === 'undefined' || window.innerWidth <= 1024) return
     let cancelled = false
@@ -31,15 +31,37 @@ export function AdminNavClient({ groups, userName, roleLabel }: { groups: AdminG
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])
 
+  // ล็อกการเลื่อนพื้นหลังเมื่อเปิดเมนู Drawer บน iPad/มือถือ (≤ 1024px) และรองรับกด Esc เพื่อปิด
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return
+    const isMobileDrawer = window.matchMedia('(max-width: 1024px)').matches
+    if (navOpen && isMobileDrawer) {
+      const prev = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setNavOpen(false)
+      }
+      window.addEventListener('keydown', onKey)
+      return () => {
+        document.body.style.overflow = prev
+        window.removeEventListener('keydown', onKey)
+      }
+    }
+  }, [navOpen, setNavOpen])
+
   const allItems = groups.flatMap((g) => g.items)
+
   const isActive = (item: AdminGroup['items'][number]) => {
     const base = baseOf(item.href)
     if (!(pathname === base || pathname.startsWith(`${base}/`))) return false
     const siblings = allItems.filter((i) => baseOf(i.href) === base && i.matchQuery)
-    if (!item.matchQuery) return true
-    if (search.includes(`[equals]=${item.matchQuery}`)) return true
+    const anyMatched = siblings.some((s) => search.includes(s.matchQuery!))
+
+    // ถ้าเมนูนี้ไม่มี matchQuery → จะไฮไลต์เฉพาะตอนที่ไม่มีเมนูพี่น้องตัวอื่นตรงกับ query อยู่
+    if (!item.matchQuery) return !anyMatched
+
+    if (search.includes(item.matchQuery)) return true
     // อยู่ในหน้าแก้ไขรายการ (ไม่มี query) → ให้เมนูหลักของ collection นี้ถูกเลือก
-    const anyMatched = siblings.some((s) => search.includes(`[equals]=${s.matchQuery}`))
     return !anyMatched && !!item.defaultForBase
   }
 

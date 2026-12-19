@@ -7,10 +7,12 @@ export const Media: CollectionConfig = {
     description: 'รูปภาพ วิดีโอ และ PDF ที่อัปโหลดไว้ เลือกนำไปใช้ซ้ำได้ในทุกหน้าของเว็บไซต์',
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
     listSearchableFields: ['filename', 'alt'],
-    group: 'คลังสื่อและไฟล์เอกสาร' },
+    group: 'คลังสื่อและไฟล์เอกสาร',
+  },
   access: {
     read: () => true,
     create: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => user?.role === 'super_admin' || user?.role === 'admin',
     delete: ({ req: { user } }) => user?.role === 'super_admin' || user?.role === 'admin',
   },
   upload: {
