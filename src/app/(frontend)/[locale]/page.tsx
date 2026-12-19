@@ -2,7 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { PdfFirstPageCover } from '@/components/portal/PdfFirstPageCover'
 import { InteractivePdfTrigger } from '@/components/portal/InteractivePdfModal'
-import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
+import { getHomeSettings, getPayloadClient, getSettings, mediaOf } from '@/lib/data'
 import { dateParts, dayKey, formatDate, formatDateRange, t, toLocale, type Locale } from '@/lib/i18n'
 import { LAB_ICONS, LAB_KEYS } from '@/lib/site'
 import { loadUpcoming } from '@/lib/events'
@@ -11,6 +11,39 @@ import { PlateRow } from '@/components/PlateMotif'
 import { HeroSlider, type Slide } from '@/components/HeroSlider'
 
 export const dynamic = 'force-dynamic'
+
+function parseYoutubeEmbedUrl(raw?: string | null): string | null {
+  if (!raw || !raw.trim()) return null
+  try {
+    const u = new URL(raw.trim())
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    let id = ''
+    if (host === 'youtu.be') {
+      id = u.pathname.replace(/^\//, '').split('/')[0] || ''
+    } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+      if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/embed/')[1]?.split('/')[0] || ''
+      else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/shorts/')[1]?.split('/')[0] || ''
+      else id = u.searchParams.get('v') || ''
+    }
+    return /^[a-zA-Z0-9_-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null
+  } catch {
+    return null
+  }
+}
+
+function parseBulletLines(raw?: string | null): { intro: string[]; bullets: string[] } {
+  const text = (raw || '').trim()
+  if (!text) return { intro: [], bullets: [] }
+  const normalized = text.includes('\n') ? text : text.replace(/\s+-\s+/g, '\n- ')
+  const lines = normalized.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+  const intro: string[] = []
+  const bullets: string[] = []
+  for (const line of lines) {
+    if (/^[-•*]\s+/.test(line)) bullets.push(line.replace(/^[-•*]\s+/, '').trim())
+    else intro.push(line)
+  }
+  return { intro, bullets }
+}
 
 async function safeFind(args: Parameters<Awaited<ReturnType<typeof getPayloadClient>>['find']>[0]) {
   try {
@@ -38,8 +71,38 @@ const TILE_ICONS = {
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale: Locale = toLocale((await params).locale)
   const p = (path: string) => `/${locale}${path}`
-  const settings = await getSettings(locale)
-  const hero = settings?.hero || {}
+  const [settings, homeSettings] = await Promise.all([
+    getSettings(locale),
+    getHomeSettings(locale),
+  ])
+  const homeSections: any[] = Array.isArray(homeSettings?.sections) ? homeSettings.sections : []
+  const sliderBlock = homeSections.find((b) => b?.blockType === 'slider')
+  const introBlock = homeSections.find((b) => b?.blockType === 'intro')
+
+  const legacyHero = settings?.hero || {}
+  const hero = {
+    ...legacyHero,
+    slideInterval: sliderBlock?.slideInterval ?? legacyHero.slideInterval ?? '6',
+    slides: Array.isArray(sliderBlock?.slides) && sliderBlock.slides.length > 0 ? sliderBlock.slides : legacyHero.slides,
+  }
+
+  const legacyIntro = (settings as any)?.homeIntro || {}
+  const homeIntro = {
+    enabled: introBlock ? introBlock.enabled !== false : legacyIntro.enabled !== false,
+    heading: introBlock?.heading || legacyIntro.heading,
+    introText: introBlock?.introText || legacyIntro.introText,
+    youtubeUrl: introBlock?.youtubeUrl || legacyIntro.youtubeUrl,
+    moreLinkUrl: introBlock?.moreLinkUrl || legacyIntro.moreLinkUrl || '/about/history',
+  }
+  const introParsed = parseBulletLines(homeIntro.introText)
+  const introEmbedUrl = parseYoutubeEmbedUrl(homeIntro.youtubeUrl)
+  const showHomeIntro = homeIntro.enabled !== false && (introParsed.intro.length > 0 || introParsed.bullets.length > 0 || Boolean(introEmbedUrl))
+  const rawMoreUrl = typeof homeIntro.moreLinkUrl === 'string' && homeIntro.moreLinkUrl.trim() ? homeIntro.moreLinkUrl.trim() : '/about/history'
+  const introMoreHref = /^https?:\/\//i.test(rawMoreUrl)
+    ? rawMoreUrl
+    : /^\/(th|en)(\/|$)/.test(rawMoreUrl)
+      ? rawMoreUrl
+      : p(rawMoreUrl.startsWith('/') ? rawMoreUrl : `/${rawMoreUrl}`)
 
   // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
   const [announcements, newsRaw, reports, events] = await Promise.all([
@@ -75,8 +138,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const [featured, ...otherNews] = news
   const coverOf = (n: any) => coverUrlOf(n)
 
-  return (
-    <>
+  const DEFAULT_LAYOUT = ['slider', 'intro', 'quickAccess', 'services', 'news', 'reports', 'events']
+  const orderedKeys: string[] =
+    homeSections.length > 0
+      ? homeSections
+          .filter((item: any) => item?.enabled !== false && typeof item?.blockType === 'string')
+          .map((item: any) => item.blockType)
+      : DEFAULT_LAYOUT
+
+  const sections: Record<string, React.ReactNode> = {
+    slider: (
+      <>
       {/* ───── สไลด์ภาพประชาสัมพันธ์ (แสดงเมื่อมีภาพในหลังบ้าน) ───── */}
       {slides.length > 0 && (
         <section className="on-dark bg-dark pt-6 text-dark-fg">
@@ -85,7 +157,92 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
       )}
+      </>
+    ),
+    intro: (
+      <>
+      {/* ───── แนะนำสถาบันและวิดีโอ (พื้นขาวตามเว็บเดิม) ───── */}
+      {showHomeIntro && (
+        <section className="section border-b border-line bg-surface" aria-labelledby="home-intro-title">
+          <div className="container-site">
+            <div className={introEmbedUrl ? 'grid items-center gap-8 lg:grid-cols-12 lg:gap-12' : 'mx-auto max-w-4xl'}>
+              {introEmbedUrl && (
+                <div className="lg:col-span-6">
+                  <div className="overflow-hidden rounded-2xl border border-line bg-dark shadow-sm">
+                    <div className="relative aspect-video w-full">
+                      <iframe
+                        src={introEmbedUrl}
+                        title={homeIntro.heading || t(locale, 'siteName')}
+                        className="absolute inset-0 h-full w-full"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
+              <div className={introEmbedUrl ? 'lg:col-span-6' : ''}>
+                <h1 id="home-intro-title" className="section-title">
+                  {homeIntro.heading || t(locale, 'siteName')}
+                </h1>
+                <div className="mt-3 h-1 w-14 rounded-full bg-accent" aria-hidden="true" />
+
+                {introParsed.intro.length > 0 && (
+                  <div className="mt-5 space-y-3 text-base leading-relaxed text-muted sm:text-[1.0625rem]">
+                    {introParsed.intro.map((line, i) => (
+                      <p key={`ii-${i}`}>{line}</p>
+                    ))}
+                  </div>
+                )}
+
+                {introParsed.bullets.length > 0 && (
+                  <ul className="mt-5 space-y-3 text-base leading-relaxed text-ink sm:text-[1.0625rem]">
+                    {introParsed.bullets.map((item, i) => (
+                      <li key={`ib-${i}`} className="flex items-start gap-3">
+                        <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tint text-brand" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="mt-7">
+                  {/^https?:\/\//i.test(introMoreHref) ? (
+                    <a
+                      href={introMoreHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-base font-semibold text-white no-underline transition hover:brightness-110"
+                    >
+                      <span>{locale === 'th' ? 'แสดงรายละเอียดเพิ่มเติม' : 'Read more'}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={introMoreHref}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-base font-semibold text-white no-underline transition hover:brightness-110"
+                    >
+                      <span>{locale === 'th' ? 'แสดงรายละเอียดเพิ่มเติม' : 'Read more'}</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+      </>
+    ),
+    quickAccess: (
+      <>
       {/* ───── Hero: หัวข้อ + ทางลัด 4 งานที่พบบ่อย + ประกาศล่าสุด (มือถือ: หัวข้อ → ทางลัด → ประกาศ) ───── */}
       <section className="on-dark relative isolate overflow-hidden bg-dark text-dark-fg" aria-labelledby="hero-title">
         <div className="container-site grid items-center gap-x-12 gap-y-8 pb-14 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-12 lg:pb-16 lg:pt-16">
@@ -145,7 +302,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
         <PlateRow className="absolute inset-x-0 bottom-0 -z-10 h-7 w-full translate-y-1/2" />
       </section>
-
+      </>
+    ),
+    services: (
+      <>
       {/* ───── บริการตรวจ: รายการเดียวสแกนง่าย แทนการ์ด 5 ใบ ───── */}
       <section className="section" aria-labelledby="services-title">
         <div className="container-site grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -169,7 +329,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ul>
         </div>
       </section>
-
+      </>
+    ),
+    news: (
+      <>
       {/* ───── ข่าวประชาสัมพันธ์: ข่าวเด่น 1 + ข่าวรอง ───── */}
       <section className="section bg-tint" aria-labelledby="news-title">
         <div className="container-site">
@@ -216,7 +379,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
         </div>
       </section>
-
+      </>
+    ),
+    reports: (
+      <>
       {/* ───── รายงานประจำปี ───── */}
       {reports.length > 0 && (
         <section className="section" aria-labelledby="reports-title">
@@ -388,6 +554,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </>
+    ),
+  }
+
+  return (
+    <>
+      {orderedKeys.map((key, idx) => (
+        <React.Fragment key={`NEXT_PUBLIC_MEDIA_URL-`}>{sections[key] ?? null}</React.Fragment>
+      ))}
     </>
   )
 }

@@ -21,6 +21,7 @@ import { News } from './collections/News'
 import { ExternalLinks } from './collections/ExternalLinks'
 import { CalendarEvents } from './collections/CalendarEvents'
 import { AuditLogs } from './collections/AuditLogs'
+import { HomeSettings } from './globals/HomeSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { AboutPages } from './globals/AboutPages'
 
@@ -86,7 +87,7 @@ export default buildConfig({
     CalendarEvents,
     AuditLogs,
   ],
-  globals: [SiteSettings, AboutPages],
+  globals: [HomeSettings, SiteSettings, AboutPages],
   plugins: [
     ...(process.env.S3_ENABLED === 'true'
       ? [

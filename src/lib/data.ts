@@ -14,6 +14,14 @@ export const getSettings = cache(async (locale: Locale): Promise<any> => {
   }
 })
 
+export const getHomeSettings = cache(async (locale: Locale): Promise<any> => {
+  try {
+    const payload = await getPayloadClient()
+    return await payload.findGlobal({ slug: 'home-settings' as any, locale, depth: 2 })
+  } catch {
+    return {}
+  }
+})
 /** คืนอ็อบเจ็กต์ media ถ้า relation ถูก populate แล้ว (ไม่ใช่แค่ id) */
 export function mediaOf(v: any): { url?: string; alt?: string; mimeType?: string; filesize?: number; filename?: string; id?: any } | null {
   return v && typeof v === 'object' ? v : null

@@ -77,7 +77,8 @@ export const NAV_GROUPS: AdminGroup[] = [
     id: 'site',
     label: 'ตั้งค่าเว็บไซต์',
     items: [
-      { id: 'site-settings', label: 'ตั้งค่าหน้าแรกและข้อมูลติดต่อ', icon: 'settings', href: `${G}/site-settings`, module: 'site_settings' },
+      { id: 'home-settings', label: 'จัดการหน้าแรก', icon: 'settings', href: `${G}/home-settings`, module: 'site_settings' },
+      { id: 'site-settings', label: 'หน้าต่างต้อนรับและข้อมูลติดต่อ', icon: 'info', href: `${G}/site-settings`, module: 'site_settings' },
       { id: 'media', label: 'คลังรูปภาพและไฟล์', icon: 'image', href: `${C}/media`, module: 'any' },
     ],
   },
@@ -105,7 +106,7 @@ export const QUICK_TASKS: QuickTask[] = [
   { id: 'newsletter', label: 'ลงสื่อประชาสัมพันธ์ / จดหมายข่าว', hint: 'ใส่ชื่อฉบับ ปีงบประมาณ แนบไฟล์ PDF แล้วกดบันทึก', href: `${C}/newsletters/create`, module: 'projects' },
   { id: 'calendar', label: 'เพิ่มกิจกรรมในปฏิทิน', hint: 'กิจกรรมของสถาบันหรือวันหยุดราชการ', href: `${C}/calendar-events/create`, module: 'calendar' },
   { id: 'labs', label: 'แก้อัตราค่าบริการตรวจ', hint: 'เลือกบริการที่ต้องการ แล้วแก้ตารางราคาหรือเปิด-ปิดกล่องส่งตัวอย่าง', href: `${C}/lab-articles`, module: 'labs' },
-  { id: 'banner', label: 'เปลี่ยนภาพสไลด์หรือหน้าต่างวันสำคัญ', hint: 'ภาพประชาสัมพันธ์หน้าแรก และโหมดไว้อาลัย (ทั้งเว็บเป็นขาวดำ)', href: `${G}/site-settings`, module: 'site_settings' },
+  { id: 'banner', label: 'จัดการหน้าแรก / ภาพสไลด์ / วิดีโอ', hint: 'ลากจัดเรียงส่วนหน้าแรก เปลี่ยนภาพสไลด์ วิดีโอ และภารกิจสถาบัน', href: `${G}/home-settings`, module: 'site_settings' },
 ]
 
 export interface PageRow {
@@ -122,7 +123,8 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
   {
     section: 'หน้าแรกและท้ายเว็บ',
     rows: [
-      { page: 'หน้าแรก', view: '', what: 'ข้อความหัวเรื่อง ภาพสไลด์ หน้าต่างวันสำคัญ โหมดไว้อาลัย', editLabel: 'ตั้งค่าหน้าแรก', editHref: `${G}/site-settings`, module: 'site_settings' },
+      { page: 'หน้าแรก', view: '', what: 'จัดเรียงส่วนหน้าแรก ภาพสไลด์ วิดีโอและภารกิจสถาบัน', editLabel: 'จัดการหน้าแรก', editHref: `${G}/home-settings`, module: 'site_settings' },
+      { page: 'หน้าต่างต้อนรับวันสำคัญ', view: '', what: 'หน้าต่างถวายพระพร / ประกาศวันสำคัญ / โหมดไว้อาลัย', editLabel: 'หน้าต่างต้อนรับ', editHref: `${G}/site-settings`, module: 'site_settings' },
       { page: 'ติดต่อเรา และท้ายเว็บ', view: '/contact', what: 'ที่อยู่ โทรศัพท์ โทรสาร แผนที่ เวลาทำการ', editLabel: 'ข้อมูลติดต่อ', editHref: `${G}/site-settings`, module: 'site_settings' },
       { page: 'หน่วยงานที่เกี่ยวข้อง (ท้ายเว็บ)', view: '', what: 'ชื่อและลิงก์ของหน่วยงานภายนอก', editLabel: 'ลิงก์ภายนอก', editHref: `${C}/external-links`, module: 'projects' },
     ],

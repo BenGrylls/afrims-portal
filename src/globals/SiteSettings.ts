@@ -4,7 +4,7 @@ import { MAP_EMBED_HELP, validateMapEmbed, validateMapLink } from '../lib/map'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  label: 'ตั้งค่าหน้าแรกและข้อมูลติดต่อ',
+  label: 'หน้าต่างต้อนรับและข้อมูลติดต่อ',
   access: {
     read: () => true,
     update: ({ req: { user } }: any) => Boolean(user),
@@ -112,47 +112,156 @@ export const SiteSettings: GlobalConfig = {
     },
     {
       name: 'hero',
-      label: '2. ส่วนหัวหน้าแรก (ข้อความหลัก และภาพสไลด์)',
+      admin: { hidden: true },
+      label: '2. ภาพสไลด์ประชาสัมพันธ์ด้านบนสุด (Hero Banner Slider)',
       type: 'group',
       fields: [
-        { name: 'eyebrow', label: 'ข้อความป้ายกำกับด้านบน (เล็ก ๆ เหนือหัวข้อ)', type: 'text', localized: true },
-        { name: 'headline', label: 'หัวข้อหลักหน้าแรก', type: 'text', localized: true },
-        { name: 'subheadline', label: 'คำอธิบายย่อย', type: 'textarea', localized: true },
         {
-          name: 'slideInterval',
-          label: 'เลื่อนภาพอัตโนมัติทุกกี่วินาที',
-          type: 'select',
-          defaultValue: '6',
-          options: [
-            { label: 'ไม่เลื่อนอัตโนมัติ (ผู้ชมกดเลื่อนเอง)', value: '0' },
-            { label: 'ทุก 4 วินาที', value: '4' },
-            { label: 'ทุก 6 วินาที', value: '6' },
-            { label: 'ทุก 8 วินาที', value: '8' },
-            { label: 'ทุก 10 วินาที', value: '10' },
+          type: 'collapsible',
+          label: '2.1 ภาพสไลด์ประชาสัมพันธ์ด้านบนสุด (Hero Banner Slider)',
+          admin: { initCollapsed: false },
+          fields: [
+            {
+              name: 'slideInterval',
+              label: 'เลื่อนภาพอัตโนมัติทุกกี่วินาที',
+              type: 'select',
+              defaultValue: '6',
+              options: [
+                { label: 'ไม่เลื่อนอัตโนมัติ (ผู้ชมกดเลื่อนเอง)', value: '0' },
+                { label: 'ทุก 4 วินาที', value: '4' },
+                { label: 'ทุก 6 วินาที', value: '6' },
+                { label: 'ทุก 8 วินาที', value: '8' },
+                { label: 'ทุก 10 วินาที', value: '10' },
+              ],
+              admin: { description: 'ใช้เมื่อมีภาพตั้งแต่ 2 ภาพขึ้นไป ผู้ชมกดหยุด/เล่นและกดเลื่อนเองได้เสมอ' },
+            },
+            {
+              name: 'slides',
+              label: 'ภาพสไลด์หน้าแรก (เพิ่มได้หลายภาพ เลื่อนลำดับด้วยการลากที่แถบหัวแถว)',
+              type: 'array',
+              labels: { singular: 'ภาพสไลด์', plural: 'ภาพสไลด์' },
+              admin: {
+                description: 'แนะนำภาพแนวนอนอัตราส่วน 16:9 (เช่น 1600×900 px) ทุกภาพควรมีขนาดใกล้เคียงกัน ภาพที่สัดส่วนต่างออกไปจะแสดงเต็มภาพโดยมีขอบสีเขียวเข้ม ถ้าไม่ใส่ภาพ หน้าแรกจะแสดงเฉพาะข้อความ',
+                initCollapsed: false,
+              },
+              fields: [
+                { name: 'image', label: 'ภาพ', type: 'upload', relationTo: 'media', required: true },
+                { name: 'alt', label: 'คำอธิบายภาพสำหรับผู้ใช้ screen reader (ถ้าเว้นว่างจะใช้คำอธิบายของไฟล์)', type: 'text', localized: true },
+                { name: 'caption', label: 'ข้อความบนภาพ (เว้นว่างได้)', type: 'text', localized: true },
+                {
+                  name: 'linkUrl',
+                  label: 'ลิงก์เมื่อคลิกภาพ (เว้นว่างได้ — ใส่ https://… หรือหน้าในเว็บ เช่น /th/news)',
+                  type: 'text',
+                  validate: (val?: string | null) => {
+                    if (!val || !val.trim()) return true
+                    return /^(https:\/\/|\/)/.test(val.trim()) ? true : 'ต้องขึ้นต้นด้วย https:// หรือ / (หน้าในเว็บ)'
+                  },
+                },
+              ],
+            },
           ],
-          admin: { description: 'ใช้เมื่อมีภาพตั้งแต่ 2 ภาพขึ้นไป ผู้ชมกดหยุด/เล่นและกดเลื่อนเองได้เสมอ' },
+        },
+        { name: 'eyebrow', type: 'text', localized: true, admin: { hidden: true } },
+        { name: 'headline', type: 'text', localized: true, admin: { hidden: true } },
+        { name: 'subheadline', type: 'textarea', localized: true, admin: { hidden: true } },
+      ],
+    },
+    {
+      name: 'homeIntro',
+      admin: { hidden: true },
+      label: '3. ส่วนแนะนำสถาบันและวิดีโอหน้าแรก (แสดงถัดจากส่วนหัว)',
+      type: 'group',
+      fields: [
+        {
+          name: 'enabled',
+          label: 'แสดงส่วนแนะนำสถาบันและวิดีโอบนหน้าแรก',
+          type: 'checkbox',
+          defaultValue: true,
         },
         {
-          name: 'slides',
-          label: 'ภาพสไลด์หน้าแรก (เพิ่มได้หลายภาพ เลื่อนลำดับด้วยการลากที่แถบหัวแถว)',
-          type: 'array',
-          labels: { singular: 'ภาพสไลด์', plural: 'ภาพสไลด์' },
+          name: 'heading',
+          label: 'หัวข้อส่วนแนะนำสถาบัน',
+          type: 'text',
+          localized: true,
+          admin: { description: 'เว้นว่างจะใช้ชื่อสถาบันเป็นค่าเริ่มต้น' },
+        },
+        {
+          name: 'introText',
+          label: 'ภารกิจหลัก / คำแนะนำสถาบัน (ขึ้นบรรทัดใหม่ด้วย - เพื่อแสดงเป็นรายการ Bullet)',
+          type: 'textarea',
+          localized: true,
           admin: {
-            description: 'แนะนำภาพแนวนอนอัตราส่วน 16:9 (เช่น 1600×900 px) ทุกภาพควรมีขนาดใกล้เคียงกัน ภาพที่สัดส่วนต่างออกไปจะแสดงเต็มภาพโดยมีขอบสีเขียวเข้ม ถ้าไม่ใส่ภาพ หน้าแรกจะแสดงเฉพาะข้อความ',
-            initCollapsed: false,
+            description: 'ตัวอย่าง:\n- ดำเนินการวิจัยและพัฒนาด้านวิทยาศาสตร์การแพทย์\n- ให้บริการตรวจวิเคราะห์ทางห้องปฏิบัติการ',
           },
+        },
+        {
+          name: 'youtubeUrl',
+          label: 'ลิงก์วิดีโอแนะนำสถาบัน (YouTube)',
+          type: 'text',
+          admin: {
+            description: 'วางลิงก์ YouTube ได้เลย เช่น https://www.youtube.com/watch?v=... หรือ https://youtu.be/... (หากเว้นว่างจะแสดงเฉพาะข้อความภารกิจ)',
+          },
+          validate: (val?: string | null) => {
+            if (!val || !val.trim()) return true
+            return /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(val.trim())
+              ? true
+              : 'กรุณาวางลิงก์ YouTube ที่ถูกต้อง (เช่น https://youtu.be/...)'
+          },
+        },
+        {
+          name: 'moreLinkUrl',
+          label: 'ลิงก์ปุ่ม "แสดงรายละเอียดเพิ่มเติม"',
+          type: 'text',
+          defaultValue: '/about/history',
+          admin: { description: 'ค่าเริ่มต้นคือ /about/history (ระบบเติม /th หรือ /en ให้หน้าอัตโนมัติ)' },
+        },
+      ],
+    },
+    {
+      name: 'homeLayout',
+      label: '3.5 จัดเรียงลำดับและเปิด-ปิดส่วนต่าง ๆ บนหน้าแรก (ลากสลับขึ้น-ลงได้)',
+      type: 'array',
+      labels: { singular: 'ส่วนหน้าแรก', plural: 'ส่วนหน้าแรก' },
+      admin: {
+        hidden: true,
+        description: 'ลากที่แถบหัวแถวเพื่อสลับลำดับการแสดงผลบนหน้าแรก หรือเอาติ๊กถูกออกเพื่อซ่อนส่วนนั้น (หากเว้นว่าง ระบบจะแสดงตามลำดับมาตรฐาน)',
+        initCollapsed: false,
+      },
+      defaultValue: [
+        { section: 'slider', enabled: true },
+        { section: 'intro', enabled: true },
+        { section: 'quickAccess', enabled: true },
+        { section: 'services', enabled: true },
+        { section: 'news', enabled: true },
+        { section: 'reports', enabled: true },
+        { section: 'events', enabled: true },
+      ],
+      fields: [
+        {
+          type: 'row',
           fields: [
-            { name: 'image', label: 'ภาพ', type: 'upload', relationTo: 'media', required: true },
-            { name: 'alt', label: 'คำอธิบายภาพสำหรับผู้ใช้ screen reader (ถ้าเว้นว่างจะใช้คำอธิบายของไฟล์)', type: 'text', localized: true },
-            { name: 'caption', label: 'ข้อความบนภาพ (เว้นว่างได้)', type: 'text', localized: true },
             {
-              name: 'linkUrl',
-              label: 'ลิงก์เมื่อคลิกภาพ (เว้นว่างได้ — ใส่ https://… หรือหน้าในเว็บ เช่น /th/news)',
-              type: 'text',
-              validate: (val?: string | null) => {
-                if (!val || !val.trim()) return true
-                return /^(https:\/\/|\/)/.test(val.trim()) ? true : 'ต้องขึ้นต้นด้วย https:// หรือ / (หน้าในเว็บ)'
-              },
+              name: 'section',
+              label: 'เลือกส่วนที่ต้องการแสดง',
+              type: 'select',
+              required: true,
+              admin: { style: { flex: '1 1 0', minWidth: 0 } },
+              options: [
+                { label: 'ภาพสไลด์ประชาสัมพันธ์ (Hero Slider)', value: 'slider' },
+                { label: 'แนะนำสถาบันและวิดีโอ (Intro + YouTube)', value: 'intro' },
+                { label: 'ทางลัด 4 งานที่พบบ่อย + ประกาศล่าสุด', value: 'quickAccess' },
+                { label: 'บริการตรวจวิเคราะห์ (Lab Services)', value: 'services' },
+                { label: 'ข่าวประชาสัมพันธ์และกิจกรรม (News)', value: 'news' },
+                { label: 'รายงานประจำปี (Annual Reports)', value: 'reports' },
+                { label: 'ปฏิทินกิจกรรมที่กำลังจะมาถึง (Events)', value: 'events' },
+              ],
+            },
+            {
+              name: 'enabled',
+              label: 'แสดงบนหน้าแรก',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: { style: { flex: '0 0 180px', alignSelf: 'center' } },
             },
           ],
         },
@@ -160,7 +269,7 @@ export const SiteSettings: GlobalConfig = {
     },
     {
       name: 'contactInfo',
-      label: '3. ข้อมูลติดต่อสถาบัน (แสดงหน้าติดต่อเรา และท้ายเว็บ)',
+      label: '2. ข้อมูลติดต่อสถาบัน (แสดงหน้าติดต่อเรา และท้ายเว็บ)',
       type: 'group',
       fields: [
         { name: 'address', label: 'ที่อยู่สถาบัน', type: 'textarea', localized: true },

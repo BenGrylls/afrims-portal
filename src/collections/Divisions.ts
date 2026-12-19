@@ -87,28 +87,29 @@ export const Divisions: CollectionConfig = {
     ],
     afterChange: [
       createAuditAfterChange('Divisions'),
-      async ({ doc, req, context }) => {
+            async ({ doc, req, context }) => {
         if (context?.skipAutoTranslate) return doc
         if (req.locale && req.locale !== 'th') return doc
         try {
-          const enDoc: any = await req.payload.findByID({
+          const allDoc: any = await req.payload.findByID({
             collection: 'divisions',
             id: doc.id,
-            locale: 'en',
-            fallbackLocale: false as any,
+            locale: 'all',
             depth: 0,
+            req,
           })
-          const needTitle = !enDoc?.title && typeof (doc as any)?.title === 'string' && (doc as any).title.trim()
-          const needSummary = !enDoc?.summary && typeof (doc as any)?.summary === 'string' && (doc as any).summary.trim()
-          if (!needTitle && !needSummary) return doc
+          const thTitle = typeof allDoc?.title?.th === 'string' ? allDoc.title.th.trim() : ''
+          const enTitle = typeof allDoc?.title?.en === 'string' ? allDoc.title.en.trim() : ''
+          const thSummary = typeof allDoc?.summary?.th === 'string' ? allDoc.summary.th.trim() : ''
+          const enSummary = typeof allDoc?.summary?.en === 'string' ? allDoc.summary.en.trim() : ''
 
           const patch: Record<string, string> = {}
-          if (needTitle) {
-            const trTitle = await translateThToEn((doc as any).title)
+          if (!enTitle && thTitle) {
+            const trTitle = await translateThToEn(thTitle)
             if (trTitle) patch.title = trTitle
           }
-          if (needSummary) {
-            const trSummary = await translateThToEn((doc as any).summary)
+          if (!enSummary && thSummary) {
+            const trSummary = await translateThToEn(thSummary)
             if (trSummary) patch.summary = trSummary
           }
 
@@ -118,6 +119,7 @@ export const Divisions: CollectionConfig = {
               id: doc.id,
               locale: 'en',
               data: patch as any,
+              req,
               context: { skipAutoTranslate: true },
             })
           }

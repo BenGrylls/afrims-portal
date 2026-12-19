@@ -110,10 +110,12 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('th' | 'en') | ('th' | 'en')[];
   globals: {
+    'home-settings': HomeSetting;
     'site-settings': SiteSetting;
     'about-pages': AboutPage;
   };
   globalsSelect: {
+    'home-settings': HomeSettingsSelect<false> | HomeSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'about-pages': AboutPagesSelect<false> | AboutPagesSelect<true>;
   };
@@ -434,17 +436,28 @@ export interface Newsletter {
   createdAt: string;
 }
 /**
- * รายชื่อผู้บังคับบัญชาปัจจุบัน (แสดงที่หน้า “ผู้บังคับบัญชา”)
+ * รายชื่อผู้บังคับบัญชาปัจจุบัน (ระบบจัดลำดับการแสดงผลตามตำแหน่งให้อัตโนมัติ)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "executives".
  */
 export interface Executive {
   id: number;
-  recordType: 'current' | 'directory';
-  orderNumber: number;
+  recordType?: ('current' | 'directory') | null;
+  orderNumber?: number | null;
   fullName: string;
-  position: string;
+  /**
+   * ระบบจะจัดลำดับแสดงผลบนหน้าเว็บตามตำแหน่งที่เลือกให้อัตโนมัติ
+   */
+  positionRole: 'director' | 'deputy' | 'other';
+  /**
+   * เลือกเมื่อมีผู้ดำรงตำแหน่งเดียวกันหลายคน
+   */
+  sameRoleOrder?: ('1' | '2' | '3' | '4') | null;
+  /**
+   * พิมพ์ชื่อตำแหน่งที่ต้องการแสดงบนหน้าเว็บ
+   */
+  position?: string | null;
   termPeriod?: string | null;
   mediaAttachment?: {
     /**
@@ -1025,6 +1038,8 @@ export interface ExecutivesSelect<T extends boolean = true> {
   recordType?: T;
   orderNumber?: T;
   fullName?: T;
+  positionRole?: T;
+  sameRoleOrder?: T;
   position?: T;
   termPeriod?: T;
   mediaAttachment?:
@@ -1225,6 +1240,90 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-settings".
+ */
+export interface HomeSetting {
+  id: number;
+  /**
+   * ลากที่แถบหัวกล่องเพื่อสลับลำดับการแสดงผลบนหน้าแรก คลิกกางกล่องเพื่อตั้งค่าเนื้อหาข้างใน หรือเอาติ๊กถูก "แสดงบนหน้าแรก" ออกเพื่อซ่อนส่วนนั้น
+   */
+  sections?:
+    | (
+        | {
+            enabled?: boolean | null;
+            slideInterval?: ('0' | '4' | '6' | '8' | '10') | null;
+            /**
+             * แนะนำภาพแนวนอน 16:9 (เช่น 1600×900 px)
+             */
+            slides?:
+              | {
+                  image: number | Media;
+                  alt?: string | null;
+                  caption?: string | null;
+                  linkUrl?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'slider';
+          }
+        | {
+            enabled?: boolean | null;
+            /**
+             * เว้นว่างจะใช้ชื่อสถาบันเป็นค่าเริ่มต้น
+             */
+            heading?: string | null;
+            introText?: string | null;
+            /**
+             * วางลิงก์ YouTube เช่น https://www.youtube.com/watch?v=... หรือ https://youtu.be/...
+             */
+            youtubeUrl?: string | null;
+            /**
+             * ค่าเริ่มต้นคือ /about/history
+             */
+            moreLinkUrl?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intro';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quickAccess';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'services';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'news';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reports';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'events';
+          }
+      )[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
@@ -1246,9 +1345,6 @@ export interface SiteSetting {
     secondaryButtonUrl?: string | null;
   };
   hero?: {
-    eyebrow?: string | null;
-    headline?: string | null;
-    subheadline?: string | null;
     /**
      * ใช้เมื่อมีภาพตั้งแต่ 2 ภาพขึ้นไป ผู้ชมกดหยุด/เล่นและกดเลื่อนเองได้เสมอ
      */
@@ -1265,7 +1361,41 @@ export interface SiteSetting {
           id?: string | null;
         }[]
       | null;
+    eyebrow?: string | null;
+    headline?: string | null;
+    subheadline?: string | null;
   };
+  homeIntro?: {
+    enabled?: boolean | null;
+    /**
+     * เว้นว่างจะใช้ชื่อสถาบันเป็นค่าเริ่มต้น
+     */
+    heading?: string | null;
+    /**
+     * ตัวอย่าง:
+     * - ดำเนินการวิจัยและพัฒนาด้านวิทยาศาสตร์การแพทย์
+     * - ให้บริการตรวจวิเคราะห์ทางห้องปฏิบัติการ
+     */
+    introText?: string | null;
+    /**
+     * วางลิงก์ YouTube ได้เลย เช่น https://www.youtube.com/watch?v=... หรือ https://youtu.be/... (หากเว้นว่างจะแสดงเฉพาะข้อความภารกิจ)
+     */
+    youtubeUrl?: string | null;
+    /**
+     * ค่าเริ่มต้นคือ /about/history (ระบบเติม /th หรือ /en ให้หน้าอัตโนมัติ)
+     */
+    moreLinkUrl?: string | null;
+  };
+  /**
+   * ลากที่แถบหัวแถวเพื่อสลับลำดับการแสดงผลบนหน้าแรก หรือเอาติ๊กถูกออกเพื่อซ่อนส่วนนั้น (หากเว้นว่าง ระบบจะแสดงตามลำดับมาตรฐาน)
+   */
+  homeLayout?:
+    | {
+        section: 'slider' | 'intro' | 'quickAccess' | 'services' | 'news' | 'reports' | 'events';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   contactInfo?: {
     address?: string | null;
     /**
@@ -1994,6 +2124,82 @@ export interface AboutPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-settings_select".
+ */
+export interface HomeSettingsSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        slider?:
+          | T
+          | {
+              enabled?: T;
+              slideInterval?: T;
+              slides?:
+                | T
+                | {
+                    image?: T;
+                    alt?: T;
+                    caption?: T;
+                    linkUrl?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intro?:
+          | T
+          | {
+              enabled?: T;
+              heading?: T;
+              introText?: T;
+              youtubeUrl?: T;
+              moreLinkUrl?: T;
+              id?: T;
+              blockName?: T;
+            };
+        quickAccess?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+        services?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+        news?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+        reports?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+        events?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -2018,9 +2224,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   hero?:
     | T
     | {
-        eyebrow?: T;
-        headline?: T;
-        subheadline?: T;
         slideInterval?: T;
         slides?:
           | T
@@ -2031,6 +2234,25 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               linkUrl?: T;
               id?: T;
             };
+        eyebrow?: T;
+        headline?: T;
+        subheadline?: T;
+      };
+  homeIntro?:
+    | T
+    | {
+        enabled?: T;
+        heading?: T;
+        introText?: T;
+        youtubeUrl?: T;
+        moreLinkUrl?: T;
+      };
+  homeLayout?:
+    | T
+    | {
+        section?: T;
+        enabled?: T;
+        id?: T;
       };
   contactInfo?:
     | T
