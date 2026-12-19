@@ -21,6 +21,8 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FiscalYearSelect as FiscalYearSelect_f7b8c25b2b12dbc8db83099972d6e209 } from '../../../components/admin/FiscalYearSelect'
+import { ThaiDateField as ThaiDateField_43743a4fc833ae84ecd7a7919105056a } from '../../../components/admin/ThaiDateField'
 import { PrefillItemType as PrefillItemType_28f52eba464ca2fcab312eb75b7c0e7e } from '../../../components/admin/PrefillItemType'
 import { HolidayImport as HolidayImport_1afc3ac213d02d9f3afaf72ab303d435 } from '../../../components/admin/HolidayImport'
 import { AdminNav as AdminNav_231477f0faa4368be46fd47ffb9da4d9 } from '../../../components/admin/AdminNav'
@@ -54,6 +56,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/FiscalYearSelect#FiscalYearSelect": FiscalYearSelect_f7b8c25b2b12dbc8db83099972d6e209,
+  "/components/admin/ThaiDateField#ThaiDateField": ThaiDateField_43743a4fc833ae84ecd7a7919105056a,
   "/components/admin/PrefillItemType#PrefillItemType": PrefillItemType_28f52eba464ca2fcab312eb75b7c0e7e,
   "/components/admin/HolidayImport#HolidayImport": HolidayImport_1afc3ac213d02d9f3afaf72ab303d435,
   "/components/admin/AdminNav#AdminNav": AdminNav_231477f0faa4368be46fd47ffb9da4d9,

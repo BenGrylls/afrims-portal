@@ -8,7 +8,7 @@ export type ModuleKey =
   | 'labs'          // บริการตรวจทางห้องปฏิบัติการและอัตราค่าบริการ
   | 'procurement'   // ประกาศจัดซื้อจัดจ้าง & สื่อประชาสัมพันธ์/จดหมายข่าว
   | 'approval'      // สิทธิ์อนุมัติเผยแพร่ (Publish)
-  | 'projects'      // ข่าวประชาสัมพันธ์, รายงานประจำปี, โครงการเด่น & ลิงก์ภายนอก
+  | 'projects'      // ข่าวประชาสัมพันธ์, รายงานประจำปี & ลิงก์ภายนอก
   | 'calendar'      // ปฏิทินกิจกรรม
   | 'users'         // จัดการผู้ใช้งานและกำหนดสิทธิ์ (สงวนเฉพาะ Admin/Super Admin)
   | 'audit'         // ดูบันทึก Audit Log
@@ -21,7 +21,7 @@ export const ALL_MODULE_OPTIONS: { label: string; value: ModuleKey }[] = [
   { label: 'บริการตรวจทางห้องปฏิบัติการและอัตราค่าบริการ', value: 'labs' },
   { label: 'ประกาศจัดซื้อจัดจ้าง & สื่อประชาสัมพันธ์/จดหมายข่าว', value: 'procurement' },
   { label: 'อนุมัติการเผยแพร่ข้อมูล (Approver)', value: 'approval' },
-  { label: 'ข่าวประชาสัมพันธ์, รายงานประจำปี, โครงการเด่น & ลิงก์ภายนอก', value: 'projects' },
+  { label: 'ข่าวประชาสัมพันธ์, รายงานประจำปี & ลิงก์ภายนอก', value: 'projects' },
   { label: 'ปฏิทินกิจกรรม', value: 'calendar' },
   { label: 'จัดการผู้ใช้งานและกำหนดสิทธิ์ (สงวนเฉพาะ Admin/Super Admin)', value: 'users' },
   { label: 'ดูบันทึกการใช้งาน (Audit Log)', value: 'audit' },

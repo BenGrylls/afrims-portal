@@ -50,7 +50,7 @@ export const News: CollectionConfig = {
           label: 'วันที่เผยแพร่ (ถ้าเว้นว่างจะใช้วันที่สร้าง)',
           type: 'date',
           defaultValue: () => new Date().toISOString(),
-          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' }, components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } },
         },
       ],
     },
@@ -61,13 +61,13 @@ export const News: CollectionConfig = {
           name: 'eventDate',
           label: 'วันที่จัดกิจกรรม (กรอกเพื่อขึ้นปฏิทินอัตโนมัติ)',
           type: 'date',
-          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' }, components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } },
         },
         {
           name: 'eventEndDate',
           label: 'ถึงวันที่ (กรณีจัดหลายวัน — เว้นว่างได้)',
           type: 'date',
-          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' }, components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } },
           validate: (val: unknown, { siblingData }: { siblingData?: any }) => {
             if (!val || !siblingData?.eventDate) return true
             return new Date(val as string) >= new Date(siblingData.eventDate) || 'วันสิ้นสุดต้องไม่ก่อนวันที่จัดกิจกรรม'

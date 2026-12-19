@@ -1,5 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
+import { PdfFirstPageCover } from '@/components/portal/PdfFirstPageCover'
+import { InteractivePdfTrigger } from '@/components/portal/InteractivePdfModal'
 import { getPayloadClient, getSettings, mediaOf } from '@/lib/data'
 import { dateParts, dayKey, formatDate, formatDateRange, t, toLocale, type Locale } from '@/lib/i18n'
 import { LAB_ICONS, LAB_KEYS } from '@/lib/site'
@@ -40,10 +42,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const hero = settings?.hero || {}
 
   // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
-  const [announcements, newsRaw, projects, reports, events] = await Promise.all([
-    safeFind({ collection: 'procurements', where: { and: [{ status: { equals: 'published' } }, { category: { not_equals: 'newsletter' } }] }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
+  const [announcements, newsRaw, reports, events] = await Promise.all([
+    safeFind({ collection: 'procurements', where: { status: { equals: 'published' } }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
     safeFind({ collection: 'news' as any, sort: '-publishedDate', limit: 12, locale, depth: 1 }),
-    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, sort: '-createdAt', limit: 6, locale, depth: 0 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
     getPayloadClient().then((pl) => loadUpcoming(pl, locale, 3)).catch(() => [] as any[]),
   ])
@@ -216,8 +217,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* ───── รายงานประจำปี + โครงการเด่น ───── */}
-      {(reports.length > 0 || projects.length > 0) && (
+      {/* ───── รายงานประจำปี ───── */}
+      {reports.length > 0 && (
         <section className="section" aria-labelledby="reports-title">
           <div className="container-site">
             <div className="flex flex-wrap items-end justify-between gap-x-4">
@@ -236,34 +237,55 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </span>
                 </div>
 
-                <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                                                <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {reports.map((r) => {
                     const pdf = mediaOf(r.pdfDocument)
-                    const cover = coverOf(r)
+                    const webPdf = mediaOf(r.webPdfDocument)
+                    const viewPdfUrl = (r as any).autoWebPdfUrl || webPdf?.url || pdf?.url
+                    const downloadPdfUrl = pdf?.url || webPdf?.url
+                    const uploadedCover = mediaOf(r.coverImage)
+                    const cover = (r as any).autoCoverUrl || ((uploadedCover?.mimeType?.startsWith('image/') && uploadedCover.url) ? uploadedCover.url : coverOf(r))
                     const readLabel = locale === 'th' ? 'เปิดอ่าน' : 'Read'
                     const downloadLabel = locale === 'th' ? 'ดาวน์โหลด PDF' : 'Download PDF'
+
+                    const coverNode = cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                    ) : viewPdfUrl ? (
+                      <PdfFirstPageCover pdfUrl={viewPdfUrl} alt={r.title} />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-brand/40" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                      </span>
+                    )
 
                     return (
                       <li key={r.id}>
                         <article className="card flex h-full flex-col gap-4 !p-5 transition hover:border-brand/40 hover:shadow-md">
                           <div className="flex gap-4">
-                            <Link
-                              href={p(`/reports/${r.id}`)}
-                              className="block aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-tint shadow-sm sm:w-28"
-                              aria-label={`${readLabel} ${r.title}`}
-                            >
-                              {cover ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
-                              ) : (
-                                <span className="flex h-full w-full items-center justify-center text-brand/40" aria-hidden="true">
-                                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                                  </svg>
-                                </span>
-                              )}
-                            </Link>
+                            {viewPdfUrl ? (
+                              <InteractivePdfTrigger
+                                pdfUrl={viewPdfUrl}
+                                downloadUrl={downloadPdfUrl}
+                                title={r.title}
+                                locale={locale}
+                                ariaLabel={`${readLabel} ${r.title}`}
+                                className="block aspect-[3/4] w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-tint shadow-sm sm:w-28"
+                              >
+                                {coverNode}
+                              </InteractivePdfTrigger>
+                            ) : (
+                              <Link
+                                href={p(`/reports/${r.id}`)}
+                                className="block aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-tint shadow-sm sm:w-28"
+                                aria-label={`${readLabel} ${r.title}`}
+                              >
+                                {coverNode}
+                              </Link>
+                            )}
 
                             <div className="flex min-w-0 flex-1 flex-col">
                               <span className="badge badge-accent self-start">{t(locale, 'annualReport')} {r.tag}</span>
@@ -279,31 +301,42 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                           </div>
 
                           <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
-                            <Link
-                              href={p(`/reports/${r.id}`)}
-                              aria-label={`${readLabel} ${r.title}`}
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white no-underline shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                              </svg>
-                              <span>{readLabel}</span>
-                            </Link>
+                            {viewPdfUrl ? (
+                              <InteractivePdfTrigger
+                                pdfUrl={viewPdfUrl}
+                                downloadUrl={downloadPdfUrl}
+                                title={r.title}
+                                locale={locale}
+                                ariaLabel={`${readLabel} ${r.title}`}
+                                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-sm transition hover:brightness-105"
+                              >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                </svg>
+                                <span>{readLabel}</span>
+                              </InteractivePdfTrigger>
+                            ) : (
+                              <Link
+                                href={p(`/reports/${r.id}`)}
+                                aria-label={`${readLabel} ${r.title}`}
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-bold text-slate-950 no-underline shadow-sm transition hover:brightness-105"
+                              >
+                                <span>{readLabel}</span>
+                              </Link>
+                            )}
 
-                            {pdf?.url && (
+                            {downloadPdfUrl && (
                               <a
-                                href={pdf.url}
+                                href={downloadPdfUrl}
                                 download
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`${downloadLabel} ${r.title}`}
-                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink no-underline transition hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white no-underline shadow-sm transition hover:brightness-110"
                               >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                  <polyline points="7 10 12 15 17 10" />
-                                  <line x1="12" y1="15" x2="12" y2="3" />
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
                                 </svg>
                                 <span>{downloadLabel}</span>
                               </a>
@@ -317,36 +350,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
             )}
 
-            {projects.length > 0 && (
-              <div className="mt-10">
-                <h3 className="mb-4 font-heading text-lg font-bold text-ink">
-                  {locale === 'th' ? 'โครงการเด่น' : 'Featured Projects'}
-                </h3>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {projects.map((pr) => {
-                    const ext = /^https?:\/\//i.test(pr.externalUrl || '')
-                    const content = (
-                      <>
-                        <span className="badge self-start">{pr.tag}</span>
-                        <span className="card-title mt-2 font-heading font-bold leading-snug">{pr.title}{ext && <span aria-hidden="true"> ↗</span>}</span>
-                        <span className="mt-1 line-clamp-2 text-[1rem] text-muted">{pr.summary}</span>
-                      </>
-                    )
-                    return (
-                      <li key={pr.id}>
-                        {ext ? (
-                          <a href={pr.externalUrl} target="_blank" rel="noopener noreferrer" className="card card-link flex h-full flex-col !p-4">
-                            {content}<span className="sr-only"> {t(locale, 'opensNewTab')}</span>
-                          </a>
-                        ) : (
-                          <Link href={p(`/reports/${pr.id}`)} className="card card-link flex h-full flex-col !p-4">{content}</Link>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
           </div>
         </section>
       )}

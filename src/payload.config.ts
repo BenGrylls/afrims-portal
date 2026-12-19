@@ -26,6 +26,10 @@ import { AboutPages } from './globals/AboutPages'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default buildConfig({
+  upload: {
+    limits: { fileSize: 150 * 1024 * 1024 },
+    requestSizeLimit: 150 * 1024 * 1024,
+  },
   secret: process.env.PAYLOAD_SECRET || 'afrims_local_dev_secret_key_at_least_32_characters_long',
   editor: lexicalEditor(),
   sharp,

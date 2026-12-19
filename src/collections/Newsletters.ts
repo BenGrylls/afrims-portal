@@ -42,7 +42,7 @@ export const Newsletters: CollectionConfig = {
           type: 'text',
           required: true,
           defaultValue: () => String(new Date().getFullYear() + 543),
-          admin: { width: '33%', placeholder: 'เช่น 2569' },
+          admin: { width: '33%', components: { Field: '/components/admin/FiscalYearSelect#FiscalYearSelect' } },
         },
         {
           name: 'issueNumber',
@@ -55,7 +55,7 @@ export const Newsletters: CollectionConfig = {
           label: 'วันที่เผยแพร่',
           type: 'date',
           defaultValue: () => new Date().toISOString(),
-          admin: { width: '34%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+          admin: { width: '34%', date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' }, components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } },
         },
       ],
     },
@@ -90,11 +90,23 @@ export const Newsletters: CollectionConfig = {
       localized: true,
     },
     {
+      name: 'externalUrl',
+      label: 'ลิงก์เอกสารภายนอก / อีบุ๊ก (กรณีไม่แนบไฟล์ PDF)',
+      type: 'text',
+      admin: {
+        placeholder: 'https://online.pubhtml5.com/...',
+        description: 'ขึ้นต้นด้วย http:// หรือ https:// (สามารถใส่แทนไฟล์ PDF หรือใส่คู่กันได้)',
+      },
+      validate: (val: unknown) => {
+        if (!val || typeof val !== 'string' || !val.trim()) return true
+        return /^https?:\/\//i.test(val.trim()) || 'กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://'
+      },
+    },
+    {
       name: 'pdfDocument',
-      label: 'ไฟล์เอกสาร PDF จดหมายข่าว',
+      label: 'ไฟล์เอกสาร PDF จดหมายข่าว (ไม่บังคับ หากใส่ลิงก์ภายนอกแล้ว)',
       type: 'upload',
       relationTo: 'media',
-      required: true,
     },
   ],
 }

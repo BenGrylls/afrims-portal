@@ -384,10 +384,7 @@ export interface LabArticle {
  */
 export interface Procurement {
   id: number;
-  category: 'plan' | 'tor' | 'invitation' | 'median_price' | 'winner' | 'contract' | 'newsletter';
-  /**
-   * เช่น 2569, 2570
-   */
+  category: 'plan' | 'tor' | 'invitation' | 'median_price' | 'winner' | 'contract';
   fiscalYear: string;
   status?: ('draft' | 'pending_review' | 'published') | null;
   title: string;
@@ -426,7 +423,11 @@ export interface Newsletter {
   status: 'published' | 'draft';
   coverImage?: (number | null) | Media;
   summary?: string | null;
-  pdfDocument: number | Media;
+  /**
+   * ขึ้นต้นด้วย http:// หรือ https:// (สามารถใส่แทนไฟล์ PDF หรือใส่คู่กันได้)
+   */
+  externalUrl?: string | null;
+  pdfDocument?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -521,23 +522,26 @@ export interface Division {
   createdAt: string;
 }
 /**
- * รายงานประจำปี และโครงการเด่นของสถาบัน (ส่วนข่าวประชาสัมพันธ์แยกไปที่เมนู ข่าวประชาสัมพันธ์และกิจกรรม แล้ว)
+ * รายงานประจำปีของสถาบัน (อัปโหลดไฟล์ PDF ต้นฉบับเพียงไฟล์เดียว ระบบจะสร้างภาพปกและไฟล์สำหรับเปิดอ่านไวให้อัตโนมัติ)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects-and-reports".
  */
 export interface ProjectsAndReport {
   id: number;
-  /**
-   * เลือกให้ตรงกับที่จะลง — ข่าว: แสดงที่หน้า “ข่าวประชาสัมพันธ์” | รายงานประจำปี และ โครงการเด่น: แสดงที่หน้า “รายงานและโครงการ”
-   */
-  itemType: 'project' | 'annual_report' | 'news';
+  itemType: 'project' | 'annual_report';
+  tag: string;
   publishedDate?: string | null;
+  title: string;
+  /**
+   * อัปโหลดเพียงไฟล์เดียว ระบบจะสร้างภาพปก (.webp) และไฟล์บีบอัดสำหรับเปิดอ่านไวให้อัตโนมัติ โดยยังคงไฟล์ต้นฉบับไว้สำหรับดาวน์โหลด
+   */
+  pdfDocument?: (number | null) | Media;
+  coverImage?: (number | null) | Media;
+  webPdfDocument?: (number | null) | Media;
   eventDate?: string | null;
   eventEndDate?: string | null;
-  tag: string;
-  title: string;
-  summary: string;
+  summary?: string | null;
   content?: {
     root: {
       type: string;
@@ -559,7 +563,8 @@ export interface ProjectsAndReport {
     externalVideoUrl?: string | null;
   };
   album?: (number | Media)[] | null;
-  pdfDocument?: (number | null) | Media;
+  autoCoverUrl?: string | null;
+  autoWebPdfUrl?: string | null;
   renderedPdfPageUrls?:
     | {
         [k: string]: unknown;
@@ -973,6 +978,7 @@ export interface NewslettersSelect<T extends boolean = true> {
   status?: T;
   coverImage?: T;
   summary?: T;
+  externalUrl?: T;
   pdfDocument?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1040,11 +1046,14 @@ export interface DivisionsSelect<T extends boolean = true> {
  */
 export interface ProjectsAndReportsSelect<T extends boolean = true> {
   itemType?: T;
+  tag?: T;
   publishedDate?: T;
+  title?: T;
+  pdfDocument?: T;
+  coverImage?: T;
+  webPdfDocument?: T;
   eventDate?: T;
   eventEndDate?: T;
-  tag?: T;
-  title?: T;
   summary?: T;
   content?: T;
   externalUrl?: T;
@@ -1055,7 +1064,8 @@ export interface ProjectsAndReportsSelect<T extends boolean = true> {
         externalVideoUrl?: T;
       };
   album?: T;
-  pdfDocument?: T;
+  autoCoverUrl?: T;
+  autoWebPdfUrl?: T;
   renderedPdfPageUrls?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -59,7 +59,6 @@ export const NAV_GROUPS: AdminGroup[] = [
       { id: 'newsletter', label: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', icon: 'doc', href: `${C}/newsletters`, module: 'projects' },
       { id: 'calendar', label: 'ปฏิทินกิจกรรม', icon: 'calendar', href: `${C}/calendar-events`, module: 'calendar' },
       { id: 'reports', label: 'รายงานประจำปี', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, matchQuery: '[equals]=annual_report', module: 'projects' },
-      { id: 'projects', label: 'โครงการเด่น', icon: 'report', href: `${C}/projects-and-reports?where[itemType][equals]=project`, matchQuery: '[equals]=project', module: 'projects' },
     ],
   },
   {
@@ -131,7 +130,7 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
     section: 'ข่าวและเอกสาร',
     rows: [
       { page: 'ข่าวประชาสัมพันธ์และกิจกรรม', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่จัดกิจกรรม/เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/news`, module: 'projects' },
-      { page: 'รายงานและโครงการ', view: '/reports', what: 'รายงานประจำปี (PDF) และโครงการเด่น', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
+      { page: 'รายงานประจำปี', view: '/reports', what: 'รายงานประจำปี (PDF)', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
       { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศจัดซื้อจัดจ้าง ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
       { page: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', view: '/newsletter', what: 'จดหมายข่าวและสารประชาสัมพันธ์ (PDF ไร้โฆษณา)', editLabel: 'แก้จดหมายข่าว', editHref: `${C}/newsletters`, module: 'projects' },
       { page: 'ปฏิทินกิจกรรม', view: '/calendar', what: 'กิจกรรมของสถาบันและวันหยุดราชการ', editLabel: 'แก้ปฏิทิน', editHref: `${C}/calendar-events`, module: 'calendar' },

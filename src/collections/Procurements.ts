@@ -39,7 +39,6 @@ export const Procurements: CollectionConfig = {
             { label: '4. ประกาศราคากลาง', value: 'median_price' },
             { label: '5. ประกาศผู้ชนะการเสนอราคา', value: 'winner' },
             { label: '6. ข้อมูลสาระสำคัญในสัญญา', value: 'contract' },
-            { label: '7. สื่อประชาสัมพันธ์ / จดหมายข่าว', value: 'newsletter' },
           ],
         },
         {
@@ -48,7 +47,7 @@ export const Procurements: CollectionConfig = {
           type: 'text',
           required: true,
           defaultValue: '2570',
-          admin: { width: '25%', description: 'เช่น 2569, 2570' },
+          admin: { width: '25%', components: { Field: '/components/admin/FiscalYearSelect#FiscalYearSelect' } },
         },
         {
           name: 'status',
@@ -76,6 +75,7 @@ export const Procurements: CollectionConfig = {
           admin: {
             width: '50%',
             date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' },
+            components: { Field: '/components/admin/ThaiDateField#ThaiDateField' },
           },
         },
         {

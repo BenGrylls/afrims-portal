@@ -1,3 +1,4 @@
+import { PdfFirstPageCover } from '@/components/portal/PdfFirstPageCover'
 import React from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -6,6 +7,7 @@ import { formatBytes, formatDate, t, toLocale } from '@/lib/i18n'
 import { PageHeader, PageBody } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { PdfDocumentViewer } from '@/components/PdfDocumentViewer'
+import { InteractivePdfTrigger } from '@/components/portal/InteractivePdfModal'
 
 export const dynamic = 'force-dynamic'
 const PER_PAGE = 12
@@ -17,6 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 }
 
+function pubhtml5CoverOf(url?: string): string | null {
+  if (!url) return null
+  const m = url.match(/pubhtml5\.com\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)/i)
+  return m ? `https://online.pubhtml5.com/${m[1]}/${m[2]}/files/shot.jpg` : null
+}
 export default async function NewsletterPage({
   params,
   searchParams,
@@ -169,16 +176,49 @@ export default async function NewsletterPage({
         ) : (
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {res.docs.map((d: any) => {
-              const pdf = mediaOf(d.pdfFile)
+              const pdf = mediaOf(d.pdfDocument || d.pdfFile)
+              const cover = mediaOf(d.coverImage)
               const pages: string[] = Array.isArray(d.renderedPdfPageUrls) ? d.renderedPdfPageUrls : []
               const size = formatBytes(pdf?.filesize)
               const ext = /^https?:\/\//i.test(d.externalUrl || '')
+              const coverUrl = cover?.url || (pages.length > 0 ? pages[0] : null) || (!pdf?.url ? pubhtml5CoverOf(d.externalUrl) : null)
+              const showPdfCover = !coverUrl && Boolean(pdf?.url)
+              const primaryHref = pdf?.url || (ext ? d.externalUrl : null)
 
               return (
                 <li
                   key={d.id}
                   className="flex h-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
                 >
+                  {(coverUrl || showPdfCover) && (
+                    pdf?.url ? (<InteractivePdfTrigger pdfUrl={pdf.url} downloadUrl={pdf.url} title={d.title} locale={locale} ariaLabel={`${locale === 'th' ? 'เปิดอ่าน' : 'Read'} ${d.title}`} className="mb-4 block w-full cursor-pointer overflow-hidden rounded-xl border border-line/60 bg-surface-alt p-2 text-left transition hover:border-brand/50">
+                      <div className="aspect-[3/4] w-full overflow-hidden rounded-lg bg-white">
+                        {coverUrl ? (
+                          <img
+                            src={coverUrl}
+                            alt={cover?.alt || d.title}
+                            className="h-full w-full object-contain transition duration-300 hover:scale-[1.02]"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <PdfFirstPageCover pdfUrl={pdf!.url!} alt={d.title} />
+                        )}
+                      </div>
+                    </InteractivePdfTrigger>) : (<Link href={`/${locale}/newsletter/${d.id}`} className="mb-4 block overflow-hidden rounded-xl border border-line/60 bg-surface-alt p-2 transition hover:border-brand/50">
+                      <div className="aspect-[3/4] w-full overflow-hidden rounded-lg bg-white">
+                        {coverUrl ? (
+                          <img
+                            src={coverUrl}
+                            alt={cover?.alt || d.title}
+                            className="h-full w-full object-contain transition duration-300 hover:scale-[1.02]"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <PdfFirstPageCover pdfUrl={pdf!.url!} alt={d.title} />
+                        )}
+                      </div>
+                    </Link>)
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="badge badge-accent text-xs">
                       {t(locale, 'fiscalYear')} {d.fiscalYear}
@@ -194,74 +234,61 @@ export default async function NewsletterPage({
                     {d.title}
                   </h2>
 
-                  {(d.procurementMethod || size) && (
+                  {(d.issueNumber || size) && (
                     <p className="mt-1.5 text-xs text-muted sm:text-sm">
-                      {d.procurementMethod}
-                      {d.procurementMethod && size ? ' · ' : ''}
+                      {d.issueNumber}
+                      {d.issueNumber && size ? ' · ' : ''}
                       {size ? `PDF (${size})` : ''}
                     </p>
                   )}
+                  {d.summary && (
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted sm:text-sm">
+                      {d.summary}
+                    </p>
+                  )}
 
-                  <div className="mt-auto flex flex-col gap-2 pt-4">
-                    {pdf?.url && (
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <a
-                          href={pdf.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-2 text-sm font-semibold text-brand no-underline transition hover:border-brand hover:bg-brand hover:text-brand-fg"
-                        >
-                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                          <span>{locale === 'th' ? 'เปิดอ่าน' : 'Read'}</span>
-                        </a>
-
-                        <a
-                          href={pdf.url}
-                          download
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-primary min-h-[44px] flex-1 justify-center px-3.5"
-                        >
-                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
-                          </svg>
-                          <span>{t(locale, 'download')}</span>
-                          <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
-                        </a>
-                      </div>
+                  <div className="mt-auto flex flex-col gap-2 pt-4 sm:flex-row">
+                    {pdf?.url ? (
+                      <InteractivePdfTrigger
+                        pdfUrl={pdf.url}
+                        downloadUrl={pdf.url}
+                        title={d.title}
+                        locale={locale}
+                        ariaLabel={`${locale === 'th' ? 'เปิดอ่าน' : 'Read'} ${d.title}`}
+                        className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e5a00d] px-3.5 py-2 text-sm font-bold text-[#0a2618] shadow-sm transition hover:brightness-105"
+                      >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                        </svg>
+                        <span>{locale === 'th' ? 'เปิดอ่าน' : 'Read'}</span>
+                      </InteractivePdfTrigger>
+                    ) : (
+                      <Link
+                        href={`/${locale}/newsletter/${d.id}`}
+                        className="btn btn-primary min-h-[44px] flex-1 justify-center gap-1.5 px-3.5 no-underline"
+                      >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <span>{locale === 'th' ? 'เปิดอ่าน' : 'Read'}</span>
+                      </Link>
                     )}
-
-                    {ext && (
+                    {pdf?.url && (
                       <a
-                        href={d.externalUrl}
+                        href={pdf.url}
+                        download
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn btn-outline min-h-[44px] w-full justify-center"
+                        className="btn btn-outline min-h-[44px] flex-1 justify-center gap-1.5 px-3.5 no-underline"
                       >
-                        <span>{t(locale, 'externalLink')}</span>
-                        <span aria-hidden="true">↗</span>
-                        <span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+                        </svg>
+                        <span>{t(locale, 'download')}</span>
+                        <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
                       </a>
-                    )}
-
-                    {(pages.length > 0 || pdf?.url) && (
-                      <details className="mt-1 border-t border-line/70 pt-2">
-                        <summary className="inline-flex min-h-[40px] cursor-pointer items-center text-xs font-semibold text-brand sm:text-sm">
-                          {t(locale, 'pdfPreview')}
-                        </summary>
-                        <div className="mt-2">
-                          <PdfDocumentViewer
-                            title={d.title}
-                            pdfDownloadUrl={pdf?.url}
-                            pageImageUrls={pages}
-                            fileSize={pdf?.filesize}
-                            locale={locale}
-                          />
-                        </div>
-                      </details>
                     )}
                   </div>
                 </li>

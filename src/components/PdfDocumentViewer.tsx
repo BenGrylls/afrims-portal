@@ -1,9 +1,11 @@
 import React from 'react'
 import { formatBytes, t, type Locale } from '@/lib/i18n'
+import { InteractivePdfTrigger } from '@/components/portal/InteractivePdfModal'
 
 interface Props {
   title: string
   pdfDownloadUrl?: string | null
+  viewPdfUrl?: string | null
   pageImageUrls?: string[] | null
   allowDownload?: boolean
   fileSize?: number | null
@@ -13,19 +15,24 @@ interface Props {
 export function PdfDocumentViewer({
   title,
   pdfDownloadUrl,
+  viewPdfUrl,
   pageImageUrls,
   allowDownload = true,
   fileSize,
   locale = 'th',
 }: Props) {
   const pages = Array.isArray(pageImageUrls) ? pageImageUrls : []
-  if (!pdfDownloadUrl && pages.length === 0) return null
+  const effectiveViewUrl = viewPdfUrl || pdfDownloadUrl || null
+  const effectiveDownloadUrl = pdfDownloadUrl || viewPdfUrl || null
+
+  if (!effectiveViewUrl && pages.length === 0) return null
 
   const sizeText = fileSize ? formatBytes(fileSize) : ''
+  const readLabel = locale === 'th' ? 'เปิดอ่านเต็มจอ' : 'Read full screen'
 
   return (
     <div className="my-6 space-y-4">
-      {/* แถบหัวเอกสาร + ปุ่มเปิดอ่านเต็มจอ / ดาวน์โหลด */}
+      {/* แถบหัวเอกสาร + ปุ่มเปิดอ่านเต็มจอ (Interactive) / ดาวน์โหลดไฟล์จริง */}
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-tint/80 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-2.5">
           <span
@@ -46,30 +53,30 @@ export function PdfDocumentViewer({
           </div>
         </div>
 
-        {pdfDownloadUrl && (
+        {effectiveViewUrl && (
           <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
-            <a
-              href={pdfDownloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-surface px-4 py-2 text-sm font-semibold text-brand no-underline transition hover:border-brand hover:bg-brand hover:text-brand-fg sm:w-auto"
+            <InteractivePdfTrigger
+              pdfUrl={effectiveViewUrl}
+              downloadUrl={effectiveDownloadUrl || undefined}
+              title={title}
+              locale={locale}
+              ariaLabel={`${readLabel} ${title}`}
+              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e5a00d] px-4 py-2 text-sm font-bold text-[#0a2618] shadow-sm transition hover:brightness-105 sm:w-auto"
             >
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
               </svg>
-              <span>{locale === 'th' ? 'เปิดอ่านเต็มจอ' : 'Open full screen'}</span>
-              <span className="sr-only"> {title} {t(locale, 'opensNewTab')}</span>
-            </a>
+              <span>{readLabel}</span>
+            </InteractivePdfTrigger>
 
-            {allowDownload && (
+            {allowDownload && effectiveDownloadUrl && (
               <a
-                href={pdfDownloadUrl}
+                href={effectiveDownloadUrl}
                 download
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary min-h-[44px] w-full justify-center sm:w-auto"
+                className="btn btn-primary min-h-[44px] w-full justify-center whitespace-nowrap sm:w-auto"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
@@ -82,7 +89,7 @@ export function PdfDocumentViewer({
         )}
       </div>
 
-      {/* ตัวแสดงผลเอกสาร: แสดงเป็นภาพทีละหน้า หรือฝัง PDF Viewer อัตโนมัติ */}
+      {/* ตัวแสดงผลเอกสาร: แสดงภาพทีละหน้า หรือฝัง PDF บน PC/iPad + การ์ดแตะเปิดบนมือถือ */}
       {pages.length > 0 ? (
         <ol className="space-y-4">
           {pages.map((imgUrl, idx) => (
@@ -100,20 +107,36 @@ export function PdfDocumentViewer({
             </li>
           ))}
         </ol>
-      ) : pdfDownloadUrl ? (
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-          <iframe
-            src={`${pdfDownloadUrl}#view=FitH`}
+      ) : effectiveViewUrl ? (
+        <>
+          <div className="hidden overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:block">
+            <iframe
+              src={`${effectiveViewUrl}#view=FitH`}
+              title={title}
+              loading="lazy"
+              className="h-[72vh] min-h-[480px] w-full bg-tint"
+            />
+          </div>
+          <InteractivePdfTrigger
+            pdfUrl={effectiveViewUrl}
+            downloadUrl={effectiveDownloadUrl || undefined}
             title={title}
-            loading="lazy"
-            className="h-[72vh] min-h-[480px] w-full bg-tint"
-          />
-          <p className="border-t border-line bg-tint px-4 py-2 text-center text-xs text-muted sm:hidden">
-            {locale === 'th'
-              ? 'หากดูบนมือถือไม่สะดวก แตะปุ่ม "เปิดอ่านเต็มจอ" ด้านบนได้เลยครับ'
-              : 'Tap "Open full screen" above for the best mobile PDF reading experience.'}
-          </p>
-        </div>
+            locale={locale}
+            ariaLabel={`${readLabel} ${title}`}
+            className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-brand/25 bg-tint/70 px-4 py-8 text-center transition hover:border-brand/50 sm:hidden"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0d3b26] text-[#e5a00d] shadow-sm">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </span>
+            <span className="font-heading text-base font-bold text-ink">{readLabel}</span>
+            <span className="text-xs text-muted">
+              {locale === 'th' ? 'แตะเพื่อเปิดอ่านแบบเต็มจอ รองรับซูมและเลื่อนหน้า' : 'Tap to open full-screen PDF reader'}
+            </span>
+          </InteractivePdfTrigger>
+        </>
       ) : null}
     </div>
   )

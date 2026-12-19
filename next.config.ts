@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
               "font-src 'self' data:",
               `img-src 'self' data: blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
               `media-src 'self' blob: https: ${process.env.NEXT_PUBLIC_MEDIA_URL || ''}`,
-              `frame-src 'self' ${ALLOWED_FRAME_DOMAINS}`,
+              `frame-src  https://online.pubhtml5.com https://pubhtml5.com'self' ${ALLOWED_FRAME_DOMAINS}`,
               "connect-src 'self' ws: wss: https:",
             ].join('; '),
           },

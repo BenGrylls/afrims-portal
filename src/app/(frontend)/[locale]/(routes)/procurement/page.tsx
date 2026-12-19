@@ -7,6 +7,7 @@ import { PROC_CATS } from '@/lib/site'
 import { PageHeader, PageBody } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { PdfDocumentViewer } from '@/components/PdfDocumentViewer'
+import { InteractivePdfTrigger } from '@/components/portal/InteractivePdfModal'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +32,7 @@ export default async function ProcurementPage({
 
   const yearsRes = await payload.find({
     collection: 'procurements',
-    where: { and: [published, { category: { not_equals: 'newsletter' } }] },
+    where: published,
     select: { fiscalYear: true },
     pagination: false,
     limit: 0,
@@ -40,11 +41,11 @@ export default async function ProcurementPage({
   const years = Array.from(new Set(yearsRes.docs.map((d: any) => String(d.fiscalYear)).filter(Boolean))).sort((a, b) => Number(b) - Number(a))
 
   const cat = sp.cat && (PROC_CATS as readonly string[]).includes(sp.cat) ? sp.cat : ''
-  const year = sp.year === 'all' ? 'all' : sp.year && years.includes(sp.year) ? sp.year : years[0] || 'all'
+  const year = sp.year && years.includes(sp.year) ? sp.year : 'all'
   const q = (sp.q || '').trim().slice(0, 120)
   const page = Math.max(1, parseInt(sp.page || '1', 10) || 1)
 
-  const and: any[] = [published, { category: cat ? { equals: cat } : { not_equals: 'newsletter' } }]
+  const and: any[] = [published]; if (cat) and.push({ category: { equals: cat } })
   if (year !== 'all') and.push({ fiscalYear: { equals: year } })
   if (q) and.push({ title: { like: q } })
 
@@ -61,13 +62,13 @@ export default async function ProcurementPage({
   const pill = (value: string) => {
     const s = new URLSearchParams()
     if (value) s.set('cat', value)
-    if (year !== (years[0] || 'all')) s.set('year', year)
+    if (year !== 'all') s.set('year', year)
     if (q) s.set('q', q)
     const qs = s.toString()
     return qs ? `${base}?${qs}` : base
   }
-  const defaultYear = years[0] || 'all'
-  const filtered = Boolean(cat || q || year !== defaultYear)
+  const defaultYear = 'all'
+  const filtered = Boolean(q || year !== defaultYear)
   const tab = 'btn btn-sm btn-outline shrink-0 whitespace-nowrap aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg'
 
   return (
@@ -91,7 +92,7 @@ export default async function ProcurementPage({
           </div>
           <div className="md:col-span-3">
             <label htmlFor="year" className="mb-1 block text-[0.9375rem] font-semibold">{t(locale, 'fiscalYear')}</label>
-            <select id="year" name="year" defaultValue={year} className="input">
+            <select id="year" key={year} name="year" defaultValue={year} className="input">
               <option value="all">{t(locale, 'allYears')}</option>
               {years.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
@@ -103,13 +104,13 @@ export default async function ProcurementPage({
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4">
           <p className="text-muted" role="status">{t(locale, 'results', { n: res.totalDocs })}</p>
-          {filtered && <Link href={base} className="link-more">{t(locale, 'clearFilters')}</Link>}
+          {filtered && <Link href={cat ? `${base}?cat=${cat}` : base} className="link-more">{t(locale, 'clearFilters')}</Link>}
         </div>
 
         {res.docs.length === 0 ? (
           <div className="mt-3 rounded-xl border border-dashed border-line p-8 text-center">
             <p className="font-medium">{t(locale, 'noResults')}</p>
-            {filtered && <Link href={base} className="btn btn-outline btn-sm mt-4">{t(locale, 'clearFilters')}</Link>}
+            {filtered && <Link href={cat ? `${base}?cat=${cat}` : base} className="btn btn-outline btn-sm mt-4">{t(locale, 'clearFilters')}</Link>}
           </div>
         ) : (
           <ul className="rows mt-1">
@@ -141,11 +142,20 @@ export default async function ProcurementPage({
                         <div className="mt-3 flex flex-wrap gap-2">
                           {pdf?.url && (
                             <>
-                              <a href={pdf.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
-                                {locale === 'th' ? 'เปิดดู PDF' : 'View PDF'}
-                                <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
-                              </a>
+                              <InteractivePdfTrigger
+                                pdfUrl={pdf.url}
+                                downloadUrl={pdf.url}
+                                title={d.title}
+                                locale={locale}
+                                ariaLabel={`${locale === 'th' ? 'เปิดอ่าน PDF' : 'Read PDF'} ${d.title}`}
+                                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e5a00d] px-3.5 py-2 text-sm font-bold text-[#0a2618] shadow-sm transition hover:brightness-105"
+                              >
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                </svg>
+                                <span>{locale === 'th' ? 'เปิดอ่าน PDF' : 'Read PDF'}</span>
+                              </InteractivePdfTrigger>
                               <a href={pdf.url} download target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
                                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
                                 {t(locale, 'download')} PDF{size ? ` (${size})` : ''}

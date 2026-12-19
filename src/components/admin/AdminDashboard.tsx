@@ -17,7 +17,7 @@ const RECENT_SOURCES: {
   type: (d: any) => string
 }[] = [
   { collection: 'news', module: 'projects', type: () => 'ข่าวกิจกรรม' },
-  { collection: 'projects-and-reports', module: 'projects', type: (d) => (d.itemType === 'annual_report' ? 'รายงานประจำปี' : 'โครงการเด่น') },
+  { collection: 'projects-and-reports', module: 'projects', type: () => 'รายงานประจำปี' },
   { collection: 'procurements', module: 'procurement', type: () => 'ประกาศจัดซื้อ' },
   { collection: 'newsletters', module: 'projects', type: () => 'จดหมายข่าว' },
   { collection: 'calendar-events', module: 'calendar', type: () => 'ปฏิทิน' },

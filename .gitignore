@@ -6,3 +6,6 @@ public/media/*
 !public/media/.gitkeep
 sync.txt
 src.zip
+
+# Auto-generated PDF covers & web-optimized cache
+/public/pdf-cache/

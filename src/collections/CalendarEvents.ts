@@ -49,6 +49,7 @@ export const CalendarEvents: CollectionConfig = {
           admin: {
             width: '50%',
             date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' },
+            components: { Field: '/components/admin/ThaiDateField#ThaiDateField' },
           },
         },
       ],

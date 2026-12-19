@@ -57,8 +57,8 @@ export const SiteSettings: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'startDate', label: 'เริ่มแสดงตั้งแต่วันที่ (เว้นว่างได้)', type: 'date' },
-            { name: 'endDate', label: 'สิ้นสุดการแสดงวันที่ (เว้นว่างได้)', type: 'date' },
+            { name: 'startDate', label: 'เริ่มแสดงตั้งแต่วันที่ (เว้นว่างได้)', type: 'date', admin: { width: '50%', components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } } },
+            { name: 'endDate', label: 'สิ้นสุดการแสดงวันที่ (เว้นว่างได้)', type: 'date', admin: { width: '50%', components: { Field: '/components/admin/ThaiDateField#ThaiDateField' } } },
           ],
         },
         {
