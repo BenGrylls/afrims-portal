@@ -31,21 +31,22 @@ export function A11yControls({ labels }: { labels: { group: string; smaller: str
     } catch {}
   }
 
+  const g = /[\u0E00-\u0E7F]/.test(labels.normal) ? 'ก' : 'A'
   const btn =
     'inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm font-semibold text-ink hover:bg-page aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-brand-fg'
 
   return (
     <div role="group" aria-label={labels.group} className="flex items-center gap-1.5">
-      <button type="button" className={btn} aria-pressed={prefs.fs === 'sm'} aria-label={labels.smaller} onClick={() => update({ ...prefs, fs: 'sm' })}>
-        <span aria-hidden="true" className="text-xs">ก</span>
+      <button type="button" className={btn} title={labels.smaller} aria-pressed={prefs.fs === 'sm'} aria-label={labels.smaller} onClick={() => update({ ...prefs, fs: 'sm' })}>
+        <span aria-hidden="true" className="text-xs leading-none">{g}-</span>
       </button>
-      <button type="button" className={btn} aria-pressed={prefs.fs === 'md'} aria-label={labels.normal} onClick={() => update({ ...prefs, fs: 'md' })}>
-        <span aria-hidden="true">ก</span>
+      <button type="button" className={btn} title={labels.normal} aria-pressed={prefs.fs === 'md'} aria-label={labels.normal} onClick={() => update({ ...prefs, fs: 'md' })}>
+        <span aria-hidden="true" className="text-sm leading-none">{g}</span>
       </button>
-      <button type="button" className={btn} aria-pressed={prefs.fs === 'lg'} aria-label={labels.larger} onClick={() => update({ ...prefs, fs: 'lg' })}>
-        <span aria-hidden="true" className="text-lg leading-none">ก</span>
+      <button type="button" className={btn} title={labels.larger} aria-pressed={prefs.fs === 'lg'} aria-label={labels.larger} onClick={() => update({ ...prefs, fs: 'lg' })}>
+        <span aria-hidden="true" className="text-base font-bold leading-none">{g}+</span>
       </button>
-      <button type="button" className={`${btn} gap-1.5`} aria-pressed={prefs.hc} onClick={() => update({ ...prefs, hc: !prefs.hc })}>
+      <button type="button" className={`${btn} gap-1.5`} title={labels.contrast} aria-pressed={prefs.hc} onClick={() => update({ ...prefs, hc: !prefs.hc })}>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 3v18" fill="currentColor" /><path d="M12 3a9 9 0 010 18z" fill="currentColor" /></svg>
         <span className="hidden sm:inline">{labels.contrast}</span>
       </button>

@@ -68,6 +68,7 @@ export function buildNav(locale: Locale): NavGroup[] {
         { label: t(locale, 'news'), href: p('/news') },
         { label: t(locale, 'reports'), href: p('/reports') },
         { label: t(locale, 'procurement'), href: p('/procurement') },
+        { label: locale === 'th' ? 'สื่อประชาสัมพันธ์ / จดหมายข่าว' : 'Newsletters & Media', href: p('/newsletter') },
       ],
     },
     { id: 'calendar', label: t(locale, 'calendar'), href: p('/calendar') },

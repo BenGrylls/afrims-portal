@@ -1,4 +1,5 @@
 'use client'
+
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -27,6 +28,16 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
     setMobileOpen(false)
   }, [pathname])
 
+  // ล็อกการเลื่อนพื้นหลังเมื่อเปิดเมนูมือถือ/iPad
+  useEffect(() => {
+    if (!mobileOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileOpen])
+
   // ปิดด้วย Escape และคลิกนอกเมนู
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,24 +63,30 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
     g.id === 'home' ? isHome(g.href!) : g.href ? isIn(g.href) : (g.children || []).some((c) => isIn(c.href))
 
   const topLink =
-    'inline-flex min-h-[48px] items-center gap-1.5 px-3.5 font-heading text-[0.95rem] font-medium text-dark-fg no-underline hover:bg-white/10 aria-[current=page]:bg-white/15 data-[active=true]:shadow-[inset_0_-4px_0_rgb(var(--c-accent))]'
+    'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap px-2.5 xl:px-3.5 font-heading text-[0.9rem] xl:text-[0.95rem] font-medium text-dark-fg no-underline transition-colors hover:bg-white/10 aria-[current=page]:bg-white/15 data-[active=true]:shadow-[inset_0_-4px_0_rgb(var(--c-accent))]'
 
   return (
     <>
-      {/* แถบด้านบน: บริบทหน่วยงาน + เครื่องมือการเข้าถึง + ภาษา (ไม่ติดหน้าจอ) */}
+      {/* แถบด้านบน: บริบทหน่วยงาน + เครื่องมือการเข้าถึง + ภาษา */}
       <div className="border-b border-line bg-tint">
         <div className="container-site flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5">
           <p className="hidden text-[0.9375rem] text-muted sm:block">{labels.govSite}</p>
-          <div className="ml-auto flex flex-wrap items-center gap-3">
+          <div className="ml-auto flex flex-wrap items-center gap-2 sm:gap-3">
             <A11yControls
-              labels={{ group: labels.fontSize, smaller: labels.fontSmaller, normal: labels.fontNormal, larger: labels.fontLarger, contrast: labels.contrast }}
+              labels={{
+                group: labels.fontSize,
+                smaller: labels.fontSmaller,
+                normal: labels.fontNormal,
+                larger: labels.fontLarger,
+                contrast: labels.contrast,
+              }}
             />
             <LangSwitch locale={locale} label={labels.language} />
           </div>
         </div>
       </div>
 
-      {/* แถวชื่อหน่วยงาน (เลื่อนออกไปตามหน้า ไม่กินพื้นที่จอ) */}
+      {/* แถวชื่อหน่วยงาน (แสดงบนจอใหญ่ lg ขึ้นไป) */}
       <header className="hidden border-b border-line bg-surface lg:block">
         <div className="container-site flex items-center gap-4 py-3">
           <Link href={`/${locale}`} className="flex items-center gap-3 no-underline" aria-label={`${labels.siteName} — ${labels.home}`}>
@@ -85,17 +102,23 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
         </div>
       </header>
 
-      {/* แถบเมนู: ติดหน้าจอเฉพาะแถบนี้ (สูง 48px) */}
+      {/* แถบเมนู Sticky */}
       <div className="on-dark sticky top-0 z-50 bg-dark shadow-md" ref={navRef}>
         <nav aria-label={labels.mainNav} className="container-site relative">
-          {/* Desktop */}
+          {/* Desktop & iPad แนวนอน (lg+) */}
           <ul className="hidden items-stretch lg:flex">
-            {nav.map((g) => {
+            {nav.map((g, idx) => {
               const active = groupActive(g)
+              const alignRight = idx >= nav.length - 3
               if (!g.children) {
                 return (
                   <li key={g.id}>
-                    <Link href={g.href!} className={topLink} data-active={active} aria-current={g.id === 'home' ? (isHome(g.href!) ? 'page' : undefined) : isHome(g.href!) ? 'page' : undefined}>
+                    <Link
+                      href={g.href!}
+                      className={topLink}
+                      data-active={active}
+                      aria-current={g.id === 'home' ? (isHome(g.href!) ? 'page' : undefined) : isIn(g.href!) ? 'page' : undefined}
+                    >
                       {g.label}
                     </Link>
                   </li>
@@ -120,21 +143,24 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
                     aria-controls={`menu-${g.id}`}
                     onClick={() => setOpenId(open ? null : g.id)}
                   >
-                    {g.label}
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={`transition-transform ${open ? 'rotate-180' : ''}`}><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                    <span>{g.label}</span>
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={`transition-transform ${open ? 'rotate-180' : ''}`}>
+                      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
+                    </svg>
                   </button>
-                  {/* ไม่มีช่องว่างระหว่างปุ่มกับเมนูย่อย (top-full) เพื่อไม่ให้ hover หลุด */}
                   <ul
                     id={`menu-${g.id}`}
                     hidden={!open}
-                    className="absolute left-0 top-full z-50 min-w-[18rem] rounded-b-xl border border-line bg-surface py-2 text-ink shadow-xl"
+                    className={`absolute top-full z-50 min-w-[18rem] rounded-b-xl border border-line bg-surface py-2 text-ink shadow-xl ${
+                      alignRight ? 'right-0' : 'left-0'
+                    }`}
                   >
                     {g.children.map((c) => (
                       <li key={c.href}>
                         <Link
                           href={c.href}
-                          aria-current={isHome(c.href) ? 'page' : undefined}
-                          className="block px-4 py-2.5 text-[0.95rem] text-ink no-underline hover:bg-tint hover:text-brand aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-brand"
+                          aria-current={isIn(c.href) ? 'page' : undefined}
+                          className="block px-4 py-2.5 text-[0.95rem] text-ink no-underline transition-colors hover:bg-tint hover:text-brand aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-brand"
                         >
                           {c.label}
                         </Link>
@@ -146,7 +172,7 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
             })}
           </ul>
 
-          {/* Mobile / tablet bar: ตราสถาบัน + ปุ่มเมนูที่มีข้อความกำกับ (ติดหน้าจอตลอด) */}
+          {/* Mobile & iPad แนวตั้ง (< lg) */}
           <div className="flex min-h-[60px] items-center justify-between gap-3 py-2 lg:hidden">
             <Link href={`/${locale}`} className="flex min-w-0 items-center gap-3 text-dark-fg no-underline" aria-label={`${labels.siteName} — ${labels.home}`}>
               <Logo url={logoUrl} alt="" size={40} />
@@ -161,7 +187,7 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
               aria-controls="mobile-menu"
               aria-label={mobileOpen ? labels.menuClose : labels.menuOpen}
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-white/50 px-3.5 font-heading font-medium text-dark-fg hover:bg-white/10"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-white/50 px-3.5 font-heading font-medium text-dark-fg transition hover:bg-white/10"
             >
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 {mobileOpen ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -171,21 +197,26 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
           </div>
         </nav>
 
+        {/* เมนู Drawer บนมือถือ/iPad */}
         {mobileOpen && (
-          <div id="mobile-menu" className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-white/20 bg-dark lg:hidden">
+          <div id="mobile-menu" className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-white/20 bg-dark lg:hidden">
             <ul className="container-site py-2">
               {nav.map((g) => (
                 <li key={g.id} className="border-b border-white/10 last:border-0">
                   {g.children ? (
-                    <details open={groupActive(g)}>
+                    <details open={groupActive(g)} className="group">
                       <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between font-heading font-medium text-dark-fg">
-                        {g.label}
-                        <span aria-hidden="true">▾</span>
+                        <span>{g.label}</span>
+                        <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
                       </summary>
                       <ul className="pb-2 pl-3">
                         {g.children.map((c) => (
                           <li key={c.href}>
-                            <Link href={c.href} aria-current={isHome(c.href) ? 'page' : undefined} className="flex min-h-[44px] items-center text-dark-muted no-underline hover:text-dark-fg aria-[current=page]:font-semibold aria-[current=page]:text-accent">
+                            <Link
+                              href={c.href}
+                              aria-current={isIn(c.href) ? 'page' : undefined}
+                              className="flex min-h-[44px] items-center rounded-lg px-2 text-dark-muted no-underline transition hover:bg-white/5 hover:text-dark-fg aria-[current=page]:bg-white/10 aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+                            >
                               {c.label}
                             </Link>
                           </li>
@@ -193,15 +224,21 @@ export function SiteHeader({ locale, nav, logoUrl, ctaHref, labels }: Props) {
                       </ul>
                     </details>
                   ) : (
-                    <Link href={g.href!} aria-current={isHome(g.href!) ? 'page' : undefined} className="flex min-h-[48px] items-center font-heading font-medium text-dark-fg no-underline aria-[current=page]:text-accent">
+                    <Link
+                      href={g.href!}
+                      aria-current={g.id === 'home' ? (isHome(g.href!) ? 'page' : undefined) : isIn(g.href!) ? 'page' : undefined}
+                      className="flex min-h-[48px] items-center font-heading font-medium text-dark-fg no-underline aria-[current=page]:text-accent"
+                    >
                       {g.label}
                     </Link>
                   )}
                 </li>
               ))}
             </ul>
-            <div className="container-site pb-4">
-              <Link href={ctaHref} className="btn btn-accent w-full">{labels.labsShort}</Link>
+            <div className="container-site pb-5 pt-2">
+              <Link href={ctaHref} className="btn btn-accent min-h-[48px] w-full justify-center">
+                {labels.labsShort}
+              </Link>
             </div>
           </div>
         )}

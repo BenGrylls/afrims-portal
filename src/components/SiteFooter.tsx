@@ -23,78 +23,116 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     { href: p('/procurement'), label: t(locale, 'procurement') },
     { href: p('/news'), label: t(locale, 'news') },
     { href: p('/reports'), label: t(locale, 'reports') },
+    { href: p('/newsletter'), label: locale === 'th' ? 'สื่อประชาสัมพันธ์ / จดหมายข่าว' : 'Newsletters & Media' },
     { href: p('/calendar'), label: t(locale, 'calendar') },
     { href: p('/contact'), label: t(locale, 'contact') },
   ]
+
   const mapUrl = c.mapLink
-  const linkCls = 'inline-flex min-h-[40px] items-center text-dark-fg underline-offset-4 hover:underline'
+  const linkCls = 'inline-flex min-h-[44px] items-center text-dark-fg underline-offset-4 transition-colors hover:text-accent hover:underline'
 
   return (
     <footer className="on-dark mt-6 bg-dark text-dark-fg">
-      <div className="container-site grid gap-10 py-12 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <div className="flex items-center gap-3">
+      <div className="container-site grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12">
+        {/* Column 1: Institute Identity & Address (Full width on iPad Portrait, 5 cols on PC) */}
+        <div className="md:col-span-2 lg:col-span-5">
+          <div className="flex items-center gap-3.5">
             <Logo url={logo?.url} alt={t(locale, 'logoAlt')} size={56} />
-            <div>
-              <p className="font-heading text-lg font-bold leading-tight">{t(locale, 'siteName')}</p>
-              <p className="text-[0.9375rem] text-dark-muted">{t(locale, 'siteNameEn')}</p>
+            <div className="min-w-0">
+              <p className="font-heading text-lg font-bold leading-snug">{t(locale, 'siteName')}</p>
+              <p className="mt-0.5 text-sm text-dark-muted">{t(locale, 'siteNameEn')}</p>
             </div>
           </div>
-          <address className="mt-6 max-w-sm text-[1rem] not-italic leading-relaxed text-dark-muted">
+
+          <address className="mt-5 max-w-md text-[0.95rem] not-italic leading-relaxed text-dark-muted sm:text-[1rem]">
             {c.address}
           </address>
-          <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-2 font-heading font-medium text-accent underline-offset-4 hover:underline">
-            {t(locale, 'viewMap')} <span aria-hidden="true">↗</span>
+
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-white/5 px-4 py-2 font-heading text-sm font-semibold text-accent no-underline transition hover:border-accent hover:bg-accent hover:text-ink"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>{t(locale, 'viewMap')}</span>
+            <span aria-hidden="true">↗</span>
             <span className="sr-only"> {t(locale, 'opensNewTab')}</span>
           </a>
         </div>
 
-        <div className="md:col-span-4">
+        {/* Column 2: Contact Info & Office Hours */}
+        <div className="lg:col-span-4">
           <h2 className="font-heading text-lg font-bold text-dark-fg">{t(locale, 'contactUs')}</h2>
-          <dl className="mt-4 space-y-4 text-[1rem]">
+          <dl className="mt-4 space-y-4 text-[0.95rem] sm:text-[1rem]">
             <div>
-              <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'phone')}</dt>
-              <dd>
+              <dt className="text-sm text-dark-muted">{t(locale, 'phone')}</dt>
+              <dd className="mt-0.5">
                 {telLinks(c.phone).map((n, i) => (
                   <React.Fragment key={n.text}>
                     {i > 0 && ', '}
-                    {n.href ? <a href={n.href} className="text-dark-fg underline underline-offset-4">{n.text}</a> : n.text}
+                    {n.href ? (
+                      <a href={n.href} className="inline-flex min-h-[36px] items-center text-dark-fg underline underline-offset-4 hover:text-accent">
+                        {n.text}
+                      </a>
+                    ) : (
+                      n.text
+                    )}
                   </React.Fragment>
                 ))}
               </dd>
             </div>
             {c.fax && (
               <div>
-                <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'fax')}</dt>
-                <dd>{c.fax}</dd>
+                <dt className="text-sm text-dark-muted">{t(locale, 'fax')}</dt>
+                <dd className="mt-0.5">{c.fax}</dd>
               </div>
             )}
             <div>
-              <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'email')}</dt>
-              <dd><a href={`mailto:${c.email}`} className="break-all text-dark-fg underline underline-offset-4">{c.email}</a></dd>
+              <dt className="text-sm text-dark-muted">{t(locale, 'email')}</dt>
+              <dd className="mt-0.5">
+                <a href={`mailto:${c.email}`} className="inline-flex min-h-[36px] items-center break-all text-dark-fg underline underline-offset-4 hover:text-accent">
+                  {c.email}
+                </a>
+              </dd>
             </div>
             <div>
-              <dt className="text-[0.9375rem] text-dark-muted">{t(locale, 'officeHours')}</dt>
-              <dd>{c.hoursLines.map((l) => <span key={l} className="block">{l}</span>)}</dd>
+              <dt className="text-sm text-dark-muted">{t(locale, 'officeHours')}</dt>
+              <dd className="mt-0.5 space-y-0.5">
+                {c.hoursLines.map((l) => (
+                  <span key={l} className="block">{l}</span>
+                ))}
+              </dd>
             </div>
           </dl>
         </div>
 
-        <div className="md:col-span-3">
+        {/* Column 3: Quick Links & Related Links */}
+        <div className="lg:col-span-3">
           <h2 className="font-heading text-lg font-bold text-dark-fg">{t(locale, 'quickLinks')}</h2>
-          <ul className="mt-3">
+          <ul className="mt-2">
             {quick.map((q) => (
-              <li key={q.href}><Link href={q.href} className={linkCls}>{q.label}</Link></li>
+              <li key={q.href}>
+                <Link href={q.href} className={linkCls}>
+                  {q.label}
+                </Link>
+              </li>
             ))}
           </ul>
+
           {links.length > 0 && (
             <>
               <h2 className="mt-6 font-heading text-lg font-bold text-dark-fg">{t(locale, 'relatedLinks')}</h2>
-              <ul className="mt-3">
+              <ul className="mt-2">
                 {links.map((l) => (
                   <li key={l.id}>
                     <a href={l.url} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                      {l.label}&nbsp;<span aria-hidden="true">↗</span><span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                      <span>{l.label}</span>
+                      <span aria-hidden="true" className="ml-1">↗</span>
+                      <span className="sr-only"> {t(locale, 'opensNewTab')}</span>
                     </a>
                   </li>
                 ))}
@@ -103,10 +141,19 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           )}
         </div>
       </div>
+
+      {/* Bottom Copyright Bar */}
       <div className="border-t border-white/20">
-        <div className="container-site flex flex-wrap items-center justify-between gap-3 py-4 text-[0.9375rem] text-dark-muted">
-          <p>© {new Date().getFullYear() + (locale === 'th' ? 543 : 0)} {t(locale, 'siteName')} — {t(locale, 'copyright')}</p>
-          <Link href="/admin" className="inline-flex min-h-[40px] items-center text-dark-muted underline-offset-4 hover:text-dark-fg hover:underline">{t(locale, 'staffLogin')}</Link>
+        <div className="container-site flex flex-wrap items-center justify-between gap-3 py-4 text-sm text-dark-muted">
+          <p>
+            © {new Date().getFullYear() + (locale === 'th' ? 543 : 0)} {t(locale, 'siteName')} — {t(locale, 'copyright')}
+          </p>
+          <Link
+            href="/admin"
+            className="inline-flex min-h-[44px] items-center text-dark-muted underline-offset-4 transition-colors hover:text-dark-fg hover:underline"
+          >
+            {t(locale, 'staffLogin')}
+          </Link>
         </div>
       </div>
     </footer>

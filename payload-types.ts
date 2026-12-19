@@ -209,6 +209,8 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * เพิ่ม แก้ไข ลบ และจัดลำดับรายการบริการตรวจทางห้องปฏิบัติการ (ทุกรายการย่อยลงข้อมูลในแพลตเทิร์นเดียวกัน)
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lab-articles".
  */
@@ -216,10 +218,18 @@ export interface LabArticle {
   id: number;
   subPageCategory: 'infectious' | 'health' | 'narcotics' | 'environment' | 'manual';
   kind: 'service' | 'price' | 'procedure' | 'video' | 'link';
+  /**
+   * เลขน้อยขึ้นก่อน
+   */
+  orderNumber?: number | null;
   title: string;
   department?: string | null;
   summary?: string | null;
   pdfDocument?: (number | null) | Media;
+  /**
+   * ขึ้นต้นด้วย http:// หรือ https://
+   */
+  externalLink?: string | null;
   renderedPdfPageUrls?:
     | {
         [k: string]: unknown;
@@ -229,7 +239,10 @@ export interface LabArticle {
     | number
     | boolean
     | null;
-  externalLink?: string | null;
+  /**
+   * ติ๊กเลือกเฉพาะรายการที่เกี่ยวกับการส่งตัวอย่างตรวจทางห้องปฏิบัติการ
+   */
+  showSampleGuide?: boolean | null;
   /**
    * เมื่อเพิ่มบล็อกแล้ว หน้าเว็บจะแสดงเฉพาะบล็อกตามลำดับนี้ — ข้อมูลรูปแบบเดิมด้านล่างยังไม่ถูกลบ
    */
@@ -367,14 +380,26 @@ export interface LabArticle {
  */
 export interface Procurement {
   id: number;
-  title: string;
   category: 'plan' | 'tor' | 'invitation' | 'median_price' | 'winner' | 'contract' | 'newsletter';
+  /**
+   * เช่น 2569, 2570
+   */
   fiscalYear: string;
-  procurementMethod?: string | null;
-  budgetAmount?: string | null;
-  publishedDate: string;
   status?: ('draft' | 'pending_review' | 'published') | null;
+  title: string;
+  publishedDate: string;
+  /**
+   * เช่น e-bidding, เฉพาะเจาะจง
+   */
+  procurementMethod?: string | null;
+  /**
+   * เช่น 500,000
+   */
+  budgetAmount?: string | null;
   pdfFile?: (number | null) | Media;
+  /**
+   * ขึ้นต้นด้วย http:// หรือ https://
+   */
   externalUrl?: string | null;
   renderedPdfPageUrls?:
     | {
@@ -416,7 +441,14 @@ export interface Executive {
  */
 export interface Division {
   id: number;
-  slug: 'admin' | 'research' | 'analysis' | 'others';
+  /**
+   * ใช้เป็นชื่อลิงก์ เช่น /divisions/admin (สามารถเพิ่มหน่วยงานใหม่ หรือแก้ไข/ลบได้อิสระ)
+   */
+  slug: string;
+  /**
+   * ตัวเลขน้อยจะขึ้นก่อน (เช่น 1 = กองอำนวยการ, 2 = กองวิจัย, 3 = กองวิเคราะห์, 4 = หน่วยงานอื่น ๆ)
+   */
+  orderNumber?: number | null;
   title: string;
   summary?: string | null;
   overview?: {
@@ -439,6 +471,18 @@ export interface Division {
         unitName: string;
         description?: string | null;
         externalUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * กรอกรายชื่อเพื่อแสดงเป็นผังการ์ดอัตโนมัติ (หากเว้นว่าง ระบบจะแสดงรูปผังโครงสร้างแบบเดิมจากด้านล่างแทน)
+   */
+  leaders?:
+    | {
+        photo?: (number | null) | Media;
+        fullName: string;
+        position: string;
+        level?: ('chief' | 'deputy' | 'head') | null;
         id?: string | null;
       }[]
     | null;
@@ -533,10 +577,13 @@ export interface ExternalLink {
  */
 export interface CalendarEvent {
   id: number;
-  title: string;
-  eventDate: string;
   eventType: 'cms_event' | 'public_holiday';
+  eventDate: string;
+  title: string;
   description?: string | null;
+  /**
+   * ขึ้นต้นด้วย http:// หรือ https://
+   */
   externalUrl?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -715,12 +762,14 @@ export interface MediaSelect<T extends boolean = true> {
 export interface LabArticlesSelect<T extends boolean = true> {
   subPageCategory?: T;
   kind?: T;
+  orderNumber?: T;
   title?: T;
   department?: T;
   summary?: T;
   pdfDocument?: T;
-  renderedPdfPageUrls?: T;
   externalLink?: T;
+  renderedPdfPageUrls?: T;
+  showSampleGuide?: T;
   contentBlocks?:
     | T
     | {
@@ -836,13 +885,13 @@ export interface LabArticlesSelect<T extends boolean = true> {
  * via the `definition` "procurements_select".
  */
 export interface ProcurementsSelect<T extends boolean = true> {
-  title?: T;
   category?: T;
   fiscalYear?: T;
+  status?: T;
+  title?: T;
+  publishedDate?: T;
   procurementMethod?: T;
   budgetAmount?: T;
-  publishedDate?: T;
-  status?: T;
   pdfFile?: T;
   externalUrl?: T;
   renderedPdfPageUrls?: T;
@@ -874,6 +923,7 @@ export interface ExecutivesSelect<T extends boolean = true> {
  */
 export interface DivisionsSelect<T extends boolean = true> {
   slug?: T;
+  orderNumber?: T;
   title?: T;
   summary?: T;
   overview?: T;
@@ -883,6 +933,15 @@ export interface DivisionsSelect<T extends boolean = true> {
         unitName?: T;
         description?: T;
         externalUrl?: T;
+        id?: T;
+      };
+  leaders?:
+    | T
+    | {
+        photo?: T;
+        fullName?: T;
+        position?: T;
+        level?: T;
         id?: T;
       };
   mediaAttachment?:
@@ -938,9 +997,9 @@ export interface ExternalLinksSelect<T extends boolean = true> {
  * via the `definition` "calendar-events_select".
  */
 export interface CalendarEventsSelect<T extends boolean = true> {
-  title?: T;
-  eventDate?: T;
   eventType?: T;
+  eventDate?: T;
+  title?: T;
   description?: T;
   externalUrl?: T;
   updatedAt?: T;

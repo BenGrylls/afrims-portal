@@ -40,9 +40,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const hero = settings?.hero || {}
 
   // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
-  const [announcements, news, projects, reports, events] = await Promise.all([
+  const [announcements, newsRaw, projects, reports, events] = await Promise.all([
     safeFind({ collection: 'procurements', where: { and: [{ status: { equals: 'published' } }, { category: { not_equals: 'newsletter' } }] }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
-    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'news' } }, sort: '-publishedDate', limit: 3, locale, depth: 1 }),
+    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'news' } }, sort: '-publishedDate', limit: 12, locale, depth: 1 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, sort: '-createdAt', limit: 6, locale, depth: 0 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
     getPayloadClient().then((pl) => loadUpcoming(pl, locale, 3)).catch(() => [] as any[]),
@@ -63,6 +63,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { href: p('/news'), title: t(locale, 'news'), sub: t(locale, 'tileNewsSub'), icon: TILE_ICONS.news },
     { href: p('/contact'), title: t(locale, 'tileContact'), sub: t(locale, 'tileContactSub'), icon: TILE_ICONS.contact },
   ]
+  const news = [...newsRaw]
+    .sort((a, b) => {
+      const da = new Date(a.eventDate || a.publishedDate || a.createdAt || 0).getTime()
+      const db = new Date(b.eventDate || b.publishedDate || b.createdAt || 0).getTime()
+      return db - da
+    })
+    .slice(0, 3)
+
   const [featured, ...otherNews] = news
   const coverOf = (n: any) => coverUrlOf(n)
 
@@ -179,7 +187,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <img src={coverOf(featured)!} alt="" className="h-full w-full object-cover" />
                   )}
                 </span>
-                <time dateTime={featured.publishedDate || featured.createdAt} className="mt-4 block text-[0.9375rem] text-muted">{featured.eventDate ? formatDateRange(featured.eventDate, featured.eventEndDate, locale) : formatDate(featured.publishedDate || featured.createdAt, locale)}</time>
+                <time dateTime={featured.eventDate || featured.publishedDate || featured.createdAt} className="mt-4 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-brand/90"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg><span>{featured.eventDate ? formatDateRange(featured.eventDate, featured.eventEndDate, locale) : formatDate(featured.publishedDate || featured.createdAt, locale)}</span></time>
                 <span className="mt-1 block font-heading text-xl font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 sm:text-2xl">{featured.title}</span>
                 {featured.summary && <span className="mt-2 line-clamp-3 block text-[1.0625rem] text-muted">{featured.summary}</span>}
               </Link>
@@ -195,7 +203,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                           )}
                         </span>
                         <span className="min-w-0">
-                          <time dateTime={n.publishedDate || n.createdAt} className="block text-[0.9375rem] text-muted">{n.eventDate ? formatDateRange(n.eventDate, n.eventEndDate, locale) : formatDate(n.publishedDate || n.createdAt, locale, 'short')}</time>
+                          <time dateTime={n.eventDate || n.publishedDate || n.createdAt} className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-brand/90"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg><span>{n.eventDate ? formatDateRange(n.eventDate, n.eventEndDate, locale) : formatDate(n.publishedDate || n.createdAt, locale, 'short')}</span></time>
                           <span className="row-title line-clamp-3 block font-heading font-bold leading-snug">{n.title}</span>
                         </span>
                       </Link>
@@ -216,51 +224,128 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <h2 id="reports-title" className="section-title">{t(locale, 'reportsTitle')}</h2>
               <Link href={p('/reports')} className="link-more">{t(locale, 'seeAll')} <span aria-hidden="true">→</span></Link>
             </div>
+
             {reports.length > 0 && (
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {reports.map((r) => (
-                  <li key={r.id}>
-                    <Link href={p(`/reports/${r.id}`)} className="card card-link flex h-full gap-4 !p-4">
-                      <span className="block h-28 w-20 shrink-0 overflow-hidden rounded-md bg-line">
-                        {coverOf(r) && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={coverOf(r)!} alt="" loading="lazy" className="h-full w-full object-cover" />
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col items-start">
-                        <span className="badge badge-accent">{t(locale, 'annualReport')} {r.tag}</span>
-                        <span className="card-title mt-2 font-heading font-bold leading-snug">{r.title}</span>
-                        <span className="mt-auto pt-2 font-heading font-medium text-brand">{t(locale, 'open')} <span aria-hidden="true">→</span></span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-7">
+                <div className="mb-4 flex items-center gap-2">
+                  <h3 className="font-heading text-lg font-bold text-ink">
+                    {locale === 'th' ? 'รายงานประจำปี' : 'Annual Reports'}
+                  </h3>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    ANNUAL REPORT
+                  </span>
+                </div>
+
+                <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {reports.map((r) => {
+                    const pdf = mediaOf(r.pdfDocument)
+                    const cover = coverOf(r)
+                    const readLabel = locale === 'th' ? 'เปิดอ่าน' : 'Read'
+                    const downloadLabel = locale === 'th' ? 'ดาวน์โหลด PDF' : 'Download PDF'
+
+                    return (
+                      <li key={r.id}>
+                        <article className="card flex h-full flex-col gap-4 !p-5 transition hover:border-brand/40 hover:shadow-md">
+                          <div className="flex gap-4">
+                            <Link
+                              href={p(`/reports/${r.id}`)}
+                              className="block aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-tint shadow-sm sm:w-28"
+                              aria-label={`${readLabel} ${r.title}`}
+                            >
+                              {cover ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                              ) : (
+                                <span className="flex h-full w-full items-center justify-center text-brand/40" aria-hidden="true">
+                                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                                  </svg>
+                                </span>
+                              )}
+                            </Link>
+
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <span className="badge badge-accent self-start">{t(locale, 'annualReport')} {r.tag}</span>
+                              <h4 className="mt-2 line-clamp-2 font-heading text-base font-bold leading-snug text-ink">
+                                <Link href={p(`/reports/${r.id}`)} className="text-ink no-underline hover:text-brand hover:underline">
+                                  {r.title}
+                                </Link>
+                              </h4>
+                              {r.summary && (
+                                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{r.summary}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+                            <Link
+                              href={p(`/reports/${r.id}`)}
+                              aria-label={`${readLabel} ${r.title}`}
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white no-underline shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                              </svg>
+                              <span>{readLabel}</span>
+                            </Link>
+
+                            {pdf?.url && (
+                              <a
+                                href={pdf.url}
+                                download
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${downloadLabel} ${r.title}`}
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink no-underline transition hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                              >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                  <polyline points="7 10 12 15 17 10" />
+                                  <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                <span>{downloadLabel}</span>
+                              </a>
+                            )}
+                          </div>
+                        </article>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
             )}
+
             {projects.length > 0 && (
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.map((pr) => {
-                  const ext = /^https?:\/\//i.test(pr.externalUrl || '')
-                  const content = (
-                    <>
-                      <span className="badge self-start">{pr.tag}</span>
-                      <span className="card-title mt-2 font-heading font-bold leading-snug">{pr.title}{ext && <span aria-hidden="true"> ↗</span>}</span>
-                      <span className="mt-1 line-clamp-2 text-[1rem] text-muted">{pr.summary}</span>
-                    </>
-                  )
-                  return (
-                    <li key={pr.id}>
-                      {ext ? (
-                        <a href={pr.externalUrl} target="_blank" rel="noopener noreferrer" className="card card-link flex h-full flex-col !p-4">
-                          {content}<span className="sr-only"> {t(locale, 'opensNewTab')}</span>
-                        </a>
-                      ) : (
-                        <Link href={p(`/reports/${pr.id}`)} className="card card-link flex h-full flex-col !p-4">{content}</Link>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
+              <div className="mt-10">
+                <h3 className="mb-4 font-heading text-lg font-bold text-ink">
+                  {locale === 'th' ? 'โครงการเด่น' : 'Featured Projects'}
+                </h3>
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {projects.map((pr) => {
+                    const ext = /^https?:\/\//i.test(pr.externalUrl || '')
+                    const content = (
+                      <>
+                        <span className="badge self-start">{pr.tag}</span>
+                        <span className="card-title mt-2 font-heading font-bold leading-snug">{pr.title}{ext && <span aria-hidden="true"> ↗</span>}</span>
+                        <span className="mt-1 line-clamp-2 text-[1rem] text-muted">{pr.summary}</span>
+                      </>
+                    )
+                    return (
+                      <li key={pr.id}>
+                        {ext ? (
+                          <a href={pr.externalUrl} target="_blank" rel="noopener noreferrer" className="card card-link flex h-full flex-col !p-4">
+                            {content}<span className="sr-only"> {t(locale, 'opensNewTab')}</span>
+                          </a>
+                        ) : (
+                          <Link href={p(`/reports/${pr.id}`)} className="card card-link flex h-full flex-col !p-4">{content}</Link>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
             )}
           </div>
         </section>

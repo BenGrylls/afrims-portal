@@ -8,7 +8,7 @@ export const CalendarEvents: CollectionConfig = {
   labels: { singular: 'กิจกรรม', plural: 'ปฏิทินกิจกรรม' },
   admin: {
     description: 'แสดงที่หน้า “ปฏิทินกิจกรรม” และส่วน “กิจกรรมที่กำลังมาถึง” ในหน้าแรก',
-    defaultColumns: ['title', 'eventDate', 'eventType'],
+    defaultColumns: ['eventDate', 'title', 'eventType'],
     listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',
@@ -26,20 +26,42 @@ export const CalendarEvents: CollectionConfig = {
     afterDelete: [createAuditAfterDelete('CalendarEvents')],
   },
   fields: [
-    { name: 'title', label: 'ชื่อกิจกรรม / วันหยุด', type: 'text', localized: true, required: true },
-    { name: 'eventDate', label: 'วันที่จัดกิจกรรม', type: 'date', required: true },
     {
-      name: 'eventType',
-      label: 'ประเภทวันในปฏิทิน',
-      type: 'select',
-      required: true,
-      defaultValue: 'cms_event',
-      options: [
-        { label: 'กิจกรรมสถาบัน (CMS)', value: 'cms_event' },
-        { label: 'วันหยุดราชการไทย', value: 'public_holiday' },
+      type: 'row',
+      fields: [
+        {
+          name: 'eventType',
+          label: 'ประเภทวันในปฏิทิน',
+          type: 'select',
+          required: true,
+          defaultValue: 'cms_event',
+          admin: { width: '50%' },
+          options: [
+            { label: 'กิจกรรมสถาบัน (CMS)', value: 'cms_event' },
+            { label: 'วันหยุดราชการไทย', value: 'public_holiday' },
+          ],
+        },
+        {
+          name: 'eventDate',
+          label: 'วันที่จัดกิจกรรม',
+          type: 'date',
+          required: true,
+          admin: {
+            width: '50%',
+            date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' },
+          },
+        },
       ],
     },
+    { name: 'title', label: 'ชื่อกิจกรรม / วันหยุด', type: 'text', localized: true, required: true },
     { name: 'description', label: 'รายละเอียดเพิ่มเติม', type: 'textarea', localized: true },
-    { name: 'externalUrl', label: 'ลิงก์รายละเอียดเพิ่มเติม (ถ้ามี)', type: 'text' },
+    {
+      name: 'externalUrl',
+      label: 'ลิงก์รายละเอียดเพิ่มเติม (ถ้ามี)',
+      type: 'text',
+      admin: { description: 'ขึ้นต้นด้วย http:// หรือ https://' },
+      validate: (v: unknown) =>
+        !v || (typeof v === 'string' && /^https?:\/\//i.test(v)) || 'ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://',
+    },
   ],
 }
