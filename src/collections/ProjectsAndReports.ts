@@ -5,9 +5,9 @@ import { createAuditAfterChange, createAuditAfterDelete } from '../lib/auditHook
 
 export const ProjectsAndReports: CollectionConfig = {
   slug: 'projects-and-reports',
-  labels: { singular: 'ข่าว รายงาน หรือโครงการ', plural: 'ข่าว รายงาน และโครงการ' },
+  labels: { singular: 'รายงานหรือโครงการ', plural: 'รายงานประจำปี และโครงการเด่น' },
   admin: {
-    description: 'ข่าวประชาสัมพันธ์ รายงานประจำปี และโครงการเด่น — เลือกประเภทในช่องแรกของฟอร์ม',
+    description: 'รายงานประจำปี และโครงการเด่นของสถาบัน (ส่วนข่าวประชาสัมพันธ์แยกไปที่เมนู ข่าวประชาสัมพันธ์และกิจกรรม แล้ว)',
     defaultColumns: ['title', 'itemType', 'tag', 'publishedDate', 'updatedAt'],
     listSearchableFields: ['title', 'tag'],
     useAsTitle: 'title',

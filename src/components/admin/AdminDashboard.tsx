@@ -16,7 +16,8 @@ const RECENT_SOURCES: {
   module: AdminModule
   type: (d: any) => string
 }[] = [
-  { collection: 'projects-and-reports', module: 'projects', type: (d) => (d.itemType === 'news' ? 'ข่าว' : d.itemType === 'annual_report' ? 'รายงานประจำปี' : 'โครงการเด่น') },
+  { collection: 'news', module: 'projects', type: () => 'ข่าวกิจกรรม' },
+  { collection: 'projects-and-reports', module: 'projects', type: (d) => (d.itemType === 'annual_report' ? 'รายงานประจำปี' : 'โครงการเด่น') },
   { collection: 'procurements', module: 'procurement', type: () => 'ประกาศจัดซื้อ' },
   { collection: 'newsletters', module: 'projects', type: () => 'จดหมายข่าว' },
   { collection: 'calendar-events', module: 'calendar', type: () => 'ปฏิทิน' },

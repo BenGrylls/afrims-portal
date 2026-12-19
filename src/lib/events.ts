@@ -53,10 +53,9 @@ export async function loadRange(payload: any, locale: string, fromDay: string, t
     safe(() => payload.find({ collection: 'calendar-events', where: { and: [{ eventDate: { greater_than_equal: from } }, { eventDate: { less_than: to } }] }, sort: 'eventDate', locale, limit: 200, depth: 0 })),
     safe(() =>
       payload.find({
-        collection: 'projects-and-reports',
+        collection: 'news' as any,
         where: {
           and: [
-            { itemType: { equals: 'news' } },
             { eventDate: { less_than: to } },
             { or: [{ eventDate: { greater_than_equal: from } }, { eventEndDate: { greater_than_equal: from } }] },
           ],
@@ -78,8 +77,8 @@ export async function loadUpcoming(payload: any, locale: string, limit: number):
     safe(() => payload.find({ collection: 'calendar-events', where: { eventDate: { greater_than_equal: from } }, sort: 'eventDate', locale, limit, depth: 0 })),
     safe(() =>
       payload.find({
-        collection: 'projects-and-reports',
-        where: { and: [{ itemType: { equals: 'news' } }, { or: [{ eventDate: { greater_than_equal: from } }, { eventEndDate: { greater_than_equal: from } }] }] },
+        collection: 'news' as any,
+        where: { or: [{ eventDate: { greater_than_equal: from } }, { eventEndDate: { greater_than_equal: from } }] },
         sort: 'eventDate',
         locale,
         limit,

@@ -42,7 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
   const [announcements, newsRaw, projects, reports, events] = await Promise.all([
     safeFind({ collection: 'procurements', where: { and: [{ status: { equals: 'published' } }, { category: { not_equals: 'newsletter' } }] }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
-    safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'news' } }, sort: '-publishedDate', limit: 12, locale, depth: 1 }),
+    safeFind({ collection: 'news' as any, sort: '-publishedDate', limit: 12, locale, depth: 1 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'project' } }, sort: '-createdAt', limit: 6, locale, depth: 0 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
     getPayloadClient().then((pl) => loadUpcoming(pl, locale, 3)).catch(() => [] as any[]),

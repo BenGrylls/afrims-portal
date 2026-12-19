@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic'
 async function load(id: string, locale: 'th' | 'en') {
   try {
     const payload = await getPayloadClient()
-    const doc: any = await payload.findByID({ collection: 'projects-and-reports', id, locale, depth: 1 })
-    return doc?.itemType === 'news' ? doc : null
+    const doc: any = await payload.findByID({ collection: 'news' as any, id, locale, depth: 1 })
+    return doc || null
   } catch {
     return null
   }

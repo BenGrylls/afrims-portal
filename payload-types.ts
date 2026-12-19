@@ -75,6 +75,7 @@ export interface Config {
     executives: Executive;
     divisions: Division;
     'projects-and-reports': ProjectsAndReport;
+    news: News;
     'external-links': ExternalLink;
     'calendar-events': CalendarEvent;
     'audit-logs': AuditLog;
@@ -93,6 +94,7 @@ export interface Config {
     executives: ExecutivesSelect<false> | ExecutivesSelect<true>;
     divisions: DivisionsSelect<false> | DivisionsSelect<true>;
     'projects-and-reports': ProjectsAndReportsSelect<false> | ProjectsAndReportsSelect<true>;
+    news: NewsSelect<false> | NewsSelect<true>;
     'external-links': ExternalLinksSelect<false> | ExternalLinksSelect<true>;
     'calendar-events': CalendarEventsSelect<false> | CalendarEventsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
@@ -525,7 +527,7 @@ export interface Division {
   createdAt: string;
 }
 /**
- * ข่าวประชาสัมพันธ์ รายงานประจำปี และโครงการเด่น — เลือกประเภทในช่องแรกของฟอร์ม
+ * รายงานประจำปี และโครงการเด่นของสถาบัน (ส่วนข่าวประชาสัมพันธ์แยกไปที่เมนู ข่าวประชาสัมพันธ์และกิจกรรม แล้ว)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects-and-reports".
@@ -573,6 +575,44 @@ export interface ProjectsAndReport {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * ข่าวประชาสัมพันธ์และกิจกรรมของสถาบัน — หากกรอก “วันที่จัดกิจกรรม” ระบบจะนำไปแสดงในหน้าปฏิทินให้อัตโนมัติ
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news".
+ */
+export interface News {
+  id: number;
+  title: string;
+  tag: string;
+  publishedDate?: string | null;
+  eventDate?: string | null;
+  eventEndDate?: string | null;
+  summary: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  externalUrl?: string | null;
+  mediaAttachment?: {
+    uploadedMedia?: (number | null) | Media;
+    externalVideoUrl?: string | null;
+  };
+  album?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -681,6 +721,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects-and-reports';
         value: number | ProjectsAndReport;
+      } | null)
+    | ({
+        relationTo: 'news';
+        value: number | News;
       } | null)
     | ({
         relationTo: 'external-links';
@@ -1019,6 +1063,29 @@ export interface ProjectsAndReportsSelect<T extends boolean = true> {
   album?: T;
   pdfDocument?: T;
   renderedPdfPageUrls?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news_select".
+ */
+export interface NewsSelect<T extends boolean = true> {
+  title?: T;
+  tag?: T;
+  publishedDate?: T;
+  eventDate?: T;
+  eventEndDate?: T;
+  summary?: T;
+  content?: T;
+  externalUrl?: T;
+  mediaAttachment?:
+    | T
+    | {
+        uploadedMedia?: T;
+        externalVideoUrl?: T;
+      };
+  album?: T;
   updatedAt?: T;
   createdAt?: T;
 }

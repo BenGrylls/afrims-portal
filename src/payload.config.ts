@@ -16,6 +16,7 @@ import { Newsletters } from './collections/Newsletters'
 import { Executives } from './collections/Executives'
 import { Divisions } from './collections/Divisions'
 import { ProjectsAndReports } from './collections/ProjectsAndReports'
+import { News } from './collections/News'
 import { ExternalLinks } from './collections/ExternalLinks'
 import { CalendarEvents } from './collections/CalendarEvents'
 import { AuditLogs } from './collections/AuditLogs'
@@ -74,7 +75,7 @@ export default buildConfig({
     Procurements, Newsletters,
     Executives,
     Divisions,
-    ProjectsAndReports,
+    ProjectsAndReports, News,
     ExternalLinks,
     CalendarEvents,
     AuditLogs,

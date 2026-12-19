@@ -31,8 +31,7 @@ export default async function NewsIndex({
   const where: any = q
     ? {
         and: [
-          { itemType: { equals: 'news' } },
-          {
+                    {
             or: [
               { title: { contains: q } },
               { summary: { contains: q } },
@@ -41,10 +40,10 @@ export default async function NewsIndex({
           },
         ],
       }
-    : { itemType: { equals: 'news' } }
+    : undefined
 
   const res = await payload.find({
-    collection: 'projects-and-reports',
+    collection: 'news' as any,
     where,
     sort: '-publishedDate',
     limit: 500,

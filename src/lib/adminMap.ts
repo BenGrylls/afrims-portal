@@ -54,7 +54,7 @@ export const NAV_GROUPS: AdminGroup[] = [
     id: 'daily',
     label: 'งานที่ทำบ่อย',
     items: [
-      { id: 'news', label: 'ข่าวประชาสัมพันธ์', icon: 'news', href: `${C}/projects-and-reports?where[itemType][equals]=news`, matchQuery: '[equals]=news', defaultForBase: true, module: 'projects' },
+      { id: 'news', label: 'ข่าวประชาสัมพันธ์และกิจกรรม', icon: 'news', href: `${C}/news`, module: 'projects' },
       { id: 'procurement', label: 'ประกาศจัดซื้อจัดจ้าง', icon: 'doc', href: `${C}/procurements`, module: 'procurement' },
       { id: 'newsletter', label: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', icon: 'doc', href: `${C}/newsletters`, module: 'projects' },
       { id: 'calendar', label: 'ปฏิทินกิจกรรม', icon: 'calendar', href: `${C}/calendar-events`, module: 'calendar' },
@@ -100,7 +100,7 @@ export interface QuickTask {
 }
 
 export const QUICK_TASKS: QuickTask[] = [
-  { id: 'news', label: 'ลงข่าวประชาสัมพันธ์', hint: 'ใส่หัวข้อ เนื้อหา และรูปปกในช่อง “สื่อประกอบ” แล้วกดบันทึก', href: `${C}/projects-and-reports/create?itemType=news`, module: 'projects' },
+  { id: 'news', label: 'ลงข่าวประชาสัมพันธ์และกิจกรรม', hint: 'ใส่หัวข้อ วันที่จัดกิจกรรม เนื้อหา และอัลบั้มภาพ แล้วกดบันทึก', href: `${C}/news/create`, module: 'projects' },
   { id: 'procurement', label: 'ลงประกาศจัดซื้อจัดจ้าง', hint: 'แนบ PDF เลือกหมวด แล้วตั้งสถานะเป็น “เผยแพร่”', href: `${C}/procurements/create`, module: 'procurement' },
   { id: 'newsletter', label: 'ลงสื่อประชาสัมพันธ์ / จดหมายข่าว', hint: 'ใส่ชื่อฉบับ ปีงบประมาณ แนบไฟล์ PDF แล้วกดบันทึก', href: `${C}/newsletters/create`, module: 'projects' },
   { id: 'calendar', label: 'เพิ่มกิจกรรมในปฏิทิน', hint: 'กิจกรรมของสถาบันหรือวันหยุดราชการ', href: `${C}/calendar-events/create`, module: 'calendar' },
@@ -130,7 +130,7 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
   {
     section: 'ข่าวและเอกสาร',
     rows: [
-      { page: 'ข่าวประชาสัมพันธ์', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่จัดกิจกรรม/เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/projects-and-reports?where[itemType][equals]=news`, module: 'projects' },
+      { page: 'ข่าวประชาสัมพันธ์และกิจกรรม', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่จัดกิจกรรม/เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/news`, module: 'projects' },
       { page: 'รายงานและโครงการ', view: '/reports', what: 'รายงานประจำปี (PDF) และโครงการเด่น', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
       { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศจัดซื้อจัดจ้าง ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
       { page: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', view: '/newsletter', what: 'จดหมายข่าวและสารประชาสัมพันธ์ (PDF ไร้โฆษณา)', editLabel: 'แก้จดหมายข่าว', editHref: `${C}/newsletters`, module: 'projects' },
