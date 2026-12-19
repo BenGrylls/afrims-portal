@@ -53,7 +53,7 @@ const th: Dict = {
   contactUs: 'ติดต่อสถาบัน',
   address: 'ที่อยู่',
   phone: 'โทรศัพท์',
-  email: 'อีเมลสารบรรณ',
+  email: 'อีเมล',
   officeHours: 'เวลาทำการ',
   seeAll: 'ดูทั้งหมด',
   readMore: 'อ่านรายละเอียด',

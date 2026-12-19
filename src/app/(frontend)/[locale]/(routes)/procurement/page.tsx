@@ -9,6 +9,7 @@ import { Pagination } from '@/components/Pagination'
 import { PdfDocumentViewer } from '@/components/PdfDocumentViewer'
 
 export const dynamic = 'force-dynamic'
+
 const PER_PAGE = 20
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -26,9 +27,8 @@ export default async function ProcurementPage({
   const sp = await searchParams
   const payload = await getPayloadClient()
   const base = `/${locale}/procurement`
-
   const published: any = { status: { equals: 'published' } }
-  // ปีงบประมาณที่มีข้อมูลจริง (ดึงเฉพาะฟิลด์เดียว)
+
   const yearsRes = await payload.find({
     collection: 'procurements',
     where: { and: [published, { category: { not_equals: 'newsletter' } }] },
@@ -40,7 +40,7 @@ export default async function ProcurementPage({
   const years = Array.from(new Set(yearsRes.docs.map((d: any) => String(d.fiscalYear)).filter(Boolean))).sort((a, b) => Number(b) - Number(a))
 
   const cat = sp.cat && (PROC_CATS as readonly string[]).includes(sp.cat) ? sp.cat : ''
-  const year = sp.year === 'all' ? 'all' : sp.year && years.includes(sp.year) ? sp.year : years[0] || 'all' // ค่าเริ่มต้น = ปีงบประมาณล่าสุดที่มีข้อมูล
+  const year = sp.year === 'all' ? 'all' : sp.year && years.includes(sp.year) ? sp.year : years[0] || 'all'
   const q = (sp.q || '').trim().slice(0, 120)
   const page = Math.max(1, parseInt(sp.page || '1', 10) || 1)
 
@@ -66,7 +66,6 @@ export default async function ProcurementPage({
     const qs = s.toString()
     return qs ? `${base}?${qs}` : base
   }
-
   const defaultYear = years[0] || 'all'
   const filtered = Boolean(cat || q || year !== defaultYear)
   const tab = 'btn btn-sm btn-outline shrink-0 whitespace-nowrap aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-brand-fg'
@@ -75,7 +74,6 @@ export default async function ProcurementPage({
     <>
       <PageHeader locale={locale} title={cat ? t(locale, `cat${cat}`) : t(locale, 'procurement')} crumbs={[{ label: t(locale, 'procurement') }]} />
       <PageBody>
-        {/* หมวดหมู่: แท็บเลื่อนแนวนอนบนมือถือ (ไม่ตัดบรรทัดเป็นหลายแถว) */}
         <nav aria-label={t(locale, 'allCategories')} className="-mx-4 sm:mx-0">
           <ul className="scroll-x flex gap-2 px-4 pb-1 sm:flex-wrap sm:px-0">
             <li className="shrink-0"><Link href={pill('')} aria-current={!cat ? 'page' : undefined} className={tab}>{t(locale, 'allCategories')}</Link></li>
@@ -85,7 +83,6 @@ export default async function ProcurementPage({
           </ul>
         </nav>
 
-        {/* ค้นหา + ปีงบประมาณ (หมวดหมู่เลือกจากแท็บด้านบน และคงค่าไว้ด้วยช่องซ่อน) */}
         <form method="get" action={base} role="search" className="mt-5 grid gap-3 rounded-xl border border-line bg-tint p-4 md:grid-cols-12 md:items-end">
           {cat && <input type="hidden" name="cat" value={cat} />}
           <div className="md:col-span-6">
@@ -122,29 +119,39 @@ export default async function ProcurementPage({
               const size = formatBytes(pdf?.filesize)
               const ext = /^https?:\/\//i.test(d.externalUrl || '')
               const dp = dateParts(d.publishedDate, locale)
+              const pubDate = d.publishedDate ? new Date(d.publishedDate) : null
+              const pubYear = pubDate && !isNaN(pubDate.getTime())
+                ? (locale === 'th' ? String(pubDate.getFullYear() + 543) : String(pubDate.getFullYear()))
+                : ''
               return (
                 <li key={d.id} className="px-1 py-5 sm:px-3">
                   <div className="flex gap-4">
                     <time dateTime={d.publishedDate} className="date-leaf" aria-label={formatDate(d.publishedDate, locale)}>
                       <span className="font-heading text-2xl font-bold leading-none text-brand" aria-hidden="true">{dp.day}</span>
-                      <span className="mt-1 text-[0.9375rem] leading-none text-muted" aria-hidden="true">{dp.month}</span>
+                      <span className="mt-1 text-[0.875rem] leading-none text-muted" aria-hidden="true">{dp.month}</span>
+                      {pubYear && <span className="mt-1 text-[0.8125rem] font-semibold leading-none text-muted" aria-hidden="true">{pubYear}</span>}
                     </time>
                     <div className="min-w-0 flex-1">
                       <span className="badge">{t(locale, `cat${d.category}`)}</span>
                       <h2 className="mt-1.5 text-[1.0625rem] font-bold leading-snug sm:text-lg">{d.title}</h2>
                       <p className="mt-1 text-[1rem] text-muted">
                         {t(locale, 'fiscalYear')} {d.fiscalYear}
-                        {d.procurementMethod ? ` · ${d.procurementMethod}` : ''}
-                        {d.budgetAmount ? ` · ${t(locale, 'budget')} ${d.budgetAmount} ${t(locale, 'baht')}` : ''}
                       </p>
                       {(pdf?.url || ext) && (
                         <div className="mt-3 flex flex-wrap gap-2">
                           {pdf?.url && (
-                            <a href={pdf.url} download target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
-                              {t(locale, 'download')} PDF{size ? ` (${size})` : ''}
-                              <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
-                            </a>
+                            <>
+                              <a href={pdf.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                {locale === 'th' ? 'เปิดดู PDF' : 'View PDF'}
+                                <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
+                              </a>
+                              <a href={pdf.url} download target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+                                {t(locale, 'download')} PDF{size ? ` (${size})` : ''}
+                                <span className="sr-only"> {d.title} {t(locale, 'opensNewTab')}</span>
+                              </a>
+                            </>
                           )}
                           {ext && (
                             <a href={d.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">

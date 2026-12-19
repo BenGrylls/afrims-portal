@@ -8,7 +8,7 @@ export const Procurements: CollectionConfig = {
   admin: {
     description: 'แสดงที่หน้า “ประกาศจัดซื้อจัดจ้าง” เฉพาะรายการที่ตั้งสถานะเป็น “เผยแพร่”',
     defaultColumns: ['title', 'category', 'fiscalYear', 'status', 'publishedDate'],
-    listSearchableFields: ['title', 'fiscalYear', 'procurementMethod'],
+    listSearchableFields: ['title', 'fiscalYear'],
     useAsTitle: 'title',
     group: 'จัดซื้อจัดจ้างและเอกสารเผยแพร่',
   },
@@ -74,34 +74,9 @@ export const Procurements: CollectionConfig = {
           type: 'date',
           required: true,
           admin: {
-            width: '33%',
+            width: '50%',
             date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' },
           },
-        },
-        {
-          name: 'procurementMethod',
-          label: 'วิธีจัดซื้อจัดจ้าง / ประเภทเอกสาร',
-          type: 'text',
-          localized: true,
-          admin: { width: '34%', description: 'เช่น e-bidding, เฉพาะเจาะจง' },
-        },
-        {
-          name: 'budgetAmount',
-          label: 'วงเงินงบประมาณ (บาท)',
-          type: 'text',
-          admin: { width: '33%', description: 'เช่น 500,000' },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'pdfFile',
-          label: 'ไฟล์เอกสารแนบ (PDF)',
-          type: 'upload',
-          relationTo: 'media',
-          admin: { width: '50%' },
         },
         {
           name: 'externalUrl',
@@ -113,6 +88,14 @@ export const Procurements: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'pdfFile',
+      label: 'ไฟล์เอกสารแนบ (PDF)',
+      type: 'upload',
+      relationTo: 'media',
+    },
+    { name: 'procurementMethod', type: 'text', localized: true, admin: { hidden: true } },
+    { name: 'budgetAmount', type: 'text', admin: { hidden: true } },
     { name: 'renderedPdfPageUrls', type: 'json', admin: { readOnly: true, hidden: true } },
   ],
 }

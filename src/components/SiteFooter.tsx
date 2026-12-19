@@ -75,7 +75,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   <React.Fragment key={n.text}>
                     {i > 0 && ', '}
                     {n.href ? (
-                      <a href={n.href} className="inline-flex min-h-[36px] items-center text-dark-fg underline underline-offset-4 hover:text-accent">
+                      <a href={n.href} className="inline-flex min-h-[36px] items-center text-dark-fg no-underline transition-colors hover:text-accent">
                         {n.text}
                       </a>
                     ) : (
@@ -94,7 +94,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <div>
               <dt className="text-sm text-dark-muted">{t(locale, 'email')}</dt>
               <dd className="mt-0.5">
-                <a href={`mailto:${c.email}`} className="inline-flex min-h-[36px] items-center break-all text-dark-fg underline underline-offset-4 hover:text-accent">
+                <a href={`mailto:${c.email}`} className="inline-flex min-h-[36px] items-center break-all text-dark-fg no-underline transition-colors hover:text-accent">
                   {c.email}
                 </a>
               </dd>

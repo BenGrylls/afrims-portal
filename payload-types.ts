@@ -393,18 +393,12 @@ export interface Procurement {
   title: string;
   publishedDate: string;
   /**
-   * เช่น e-bidding, เฉพาะเจาะจง
-   */
-  procurementMethod?: string | null;
-  /**
-   * เช่น 500,000
-   */
-  budgetAmount?: string | null;
-  pdfFile?: (number | null) | Media;
-  /**
    * ขึ้นต้นด้วย http:// หรือ https://
    */
   externalUrl?: string | null;
+  pdfFile?: (number | null) | Media;
+  procurementMethod?: string | null;
+  budgetAmount?: string | null;
   renderedPdfPageUrls?:
     | {
         [k: string]: unknown;
@@ -959,10 +953,10 @@ export interface ProcurementsSelect<T extends boolean = true> {
   status?: T;
   title?: T;
   publishedDate?: T;
+  externalUrl?: T;
+  pdfFile?: T;
   procurementMethod?: T;
   budgetAmount?: T;
-  pdfFile?: T;
-  externalUrl?: T;
   renderedPdfPageUrls?: T;
   updatedAt?: T;
   createdAt?: T;

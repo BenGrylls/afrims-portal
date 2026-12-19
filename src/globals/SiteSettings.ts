@@ -171,7 +171,7 @@ export const SiteSettings: GlobalConfig = {
             { name: 'fax', label: 'หมายเลขโทรสาร', type: 'text', admin: { width: '50%' } },
           ],
         },
-        { name: 'email', label: 'อีเมลสารบรรณ', type: 'text' },
+        { name: 'email', label: 'อีเมล', type: 'text' },
         {
           name: 'openingHours',
           label: 'วันและเวลาทำการ (เลือกจากรายการ เพิ่มได้หลายเงื่อนไข)',
