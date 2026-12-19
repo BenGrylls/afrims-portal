@@ -9,3 +9,10 @@ src.zip
 
 # Auto-generated PDF covers & web-optimized cache
 /public/pdf-cache/
+
+# Uploaded media files (keep folder structure only)
+/media/*
+!/media/.gitkeep
+
+# TypeScript build cache
+*.tsbuildinfo
