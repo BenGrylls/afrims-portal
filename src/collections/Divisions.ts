@@ -8,7 +8,7 @@ export const Divisions: CollectionConfig = {
   labels: { singular: 'หน่วยงาน', plural: 'หน่วยงานภายใน' },
   admin: {
     description: 'แสดงที่หน้า กองอำนวยการ กองวิจัย กองวิเคราะห์ และหน่วยงานอื่น ๆ',
-    defaultColumns: ['orderNumber', 'title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'orderNumber', 'slug', 'updatedAt'],
     listSearchableFields: ['title'],
     useAsTitle: 'title',
     group: 'เนื้อหาเว็บไซต์หลัก',

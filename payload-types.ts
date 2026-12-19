@@ -190,7 +190,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * รูปภาพ วิดีโอ และ PDF ที่อัปโหลดไว้ เลือกนำไปใช้ซ้ำได้ในทุกหน้าของเว็บไซต์
+ * รูปภาพ วิดีโอ และ PDF ที่อัปโหลดไว้ (รูปภาพที่เกิน 300 KB ระบบจะย่อและแปลงเป็น .webp ไม่เกิน 300 KB ให้อัตโนมัติ)
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".

@@ -10,7 +10,7 @@ export const LabArticles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'บริการและวิชาการ',
-    defaultColumns: ['orderNumber', 'title', 'subPageCategory', 'kind', 'department', 'updatedAt'],
+    defaultColumns: ['title', 'orderNumber', 'subPageCategory', 'kind', 'department', 'updatedAt'],
     listSearchableFields: ['title', 'department'],
     description: 'เพิ่ม แก้ไข ลบ และจัดลำดับรายการบริการตรวจทางห้องปฏิบัติการ (ทุกรายการย่อยลงข้อมูลในแพลตเทิร์นเดียวกัน)',
   },
