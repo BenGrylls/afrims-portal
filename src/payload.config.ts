@@ -17,6 +17,10 @@ import { Executives } from './collections/Executives'
 import { PastExecutives } from './collections/PastExecutives'
 import { Divisions } from './collections/Divisions'
 import { ProjectsAndReports } from './collections/ProjectsAndReports'
+import { Projects } from './collections/Projects'
+import { ProjectBooks } from './collections/ProjectBooks'
+import { ProjectDocs } from './collections/ProjectDocs'
+import { Achievements } from './collections/Achievements'
 import { News } from './collections/News'
 import { ExternalLinks } from './collections/ExternalLinks'
 import { CalendarEvents } from './collections/CalendarEvents'
@@ -82,7 +86,7 @@ export default buildConfig({
     Executives,
     PastExecutives,
     Divisions,
-    ProjectsAndReports, News,
+    ProjectsAndReports, Projects, ProjectBooks, ProjectDocs, Achievements, News,
     ExternalLinks,
     CalendarEvents,
     AuditLogs,

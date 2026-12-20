@@ -61,6 +61,17 @@ const Chevron = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted"><path d="M9 6l6 6-6 6" /></svg>
 )
 
+const PROJECT_ICONS: Record<string, string> = {
+  graduation: 'M22 10L12 5 2 10l10 5 10-5zM6 12.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5',
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15',
+  book: 'M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z',
+  award: 'M12 15a6 6 0 100-12 6 6 0 000 12zM8.21 13.89L7 23l5-3 5 3-1.21-9.12',
+  folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z',
+  globe: 'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z',
+  trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',
+  flask: 'M9 3h6M10 3v5.4L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.4V3',
+}
+
 const TILE_ICONS = {
   labs: LAB_ICONS.narcotics,
   procurement: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6',
@@ -105,9 +116,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       : p(rawMoreUrl.startsWith('/') ? rawMoreUrl : `/${rawMoreUrl}`)
 
   // ดึงเฉพาะข้อมูลที่แสดงจริง (ไม่ดึงทั้งคอลเลกชัน)
-  const [announcements, newsRaw, reports, events] = await Promise.all([
+  const [announcements, newsRaw, projects, reports, events] = await Promise.all([
     safeFind({ collection: 'procurements', where: { status: { equals: 'published' } }, sort: '-publishedDate', limit: 5, locale, depth: 0 }),
     safeFind({ collection: 'news' as any, sort: '-publishedDate', limit: 12, locale, depth: 1 }),
+    safeFind({ collection: 'projects' as any, where: { published: { equals: true } }, sort: 'orderNumber', limit: 12, locale, depth: 1 }),
     safeFind({ collection: 'projects-and-reports', where: { itemType: { equals: 'annual_report' } }, sort: '-tag', limit: 3, locale, depth: 1 }),
     getPayloadClient().then((pl) => loadUpcoming(pl, locale, 3)).catch(() => [] as any[]),
   ])
@@ -138,7 +150,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const [featured, ...otherNews] = news
   const coverOf = (n: any) => coverUrlOf(n)
 
-  const DEFAULT_LAYOUT = ['slider', 'intro', 'quickAccess', 'services', 'news', 'reports', 'events']
+  const DEFAULT_LAYOUT = ['slider', 'intro', 'quickAccess', 'services', 'news', 'projects', 'reports', 'events']
   const orderedKeys: string[] =
     homeSections.length > 0
       ? homeSections
@@ -379,6 +391,88 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
         </div>
       </section>
+      </>
+    ),
+    projects: (
+      <>
+      {projects.length > 0 && (
+        <section className="section bg-surface" aria-labelledby="projects-title">
+          <div className="container-site">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="projects-title" className="section-title">
+                  {locale === 'th' ? 'โครงการเด่น' : 'Our Projects'}
+                </h2>
+                <p className="section-sub">
+                  {locale === 'th'
+                    ? 'โครงการวิจัยและพัฒนาที่สำคัญของสถาบันวิจัยวิทยาศาสตร์การแพทย์ทหาร'
+                    : 'Key medical research and development initiatives at AFRIMS'}
+                </p>
+              </div>
+              <Link href={p('/projects')} className="link-more">
+                {t(locale, 'seeAll')} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((proj: any) => {
+                const iconPath = PROJECT_ICONS[proj.icon || 'flask'] || PROJECT_ICONS.flask
+                const isExternal = proj.linkType === 'external' && /^https?:\/\//i.test(proj.externalUrl || '')
+                const internalRaw = typeof proj.internalPath === 'string' && proj.internalPath.trim() ? proj.internalPath.trim() : ''
+                const href = isExternal
+                  ? proj.externalUrl.trim()
+                  : proj.linkType === 'internal' && internalRaw
+                    ? /^\/(th|en)(\/|$)/.test(internalRaw)
+                      ? internalRaw
+                      : p(internalRaw.startsWith('/') ? internalRaw : `/${internalRaw}`)
+                    : p(`/projects/${proj.id}`)
+
+                const cardInner = (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-dark text-accent shadow-sm transition-transform duration-200 group-hover:scale-105">
+                        <Icon d={iconPath} />
+                      </span>
+                      {proj.tag && (
+                        <span className="rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-brand">
+                          {proj.tag}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-4 line-clamp-2 font-heading text-lg font-bold leading-snug text-ink transition-colors group-hover:text-brand">
+                      {proj.title}
+                    </h3>
+                    {proj.summary && (
+                      <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
+                        {proj.summary}
+                      </p>
+                    )}
+                    <span className="mt-4 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-semibold text-brand">
+                      <span>{isExternal ? (locale === 'th' ? 'เปิดระบบภายนอก' : 'Open external site') : (locale === 'th' ? 'เข้าชมข้อมูล' : 'Explore')}</span>
+                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                        {isExternal ? '↗' : '→'}
+                      </span>
+                    </span>
+                  </>
+                )
+
+                const cardClass =
+                  'group flex h-full flex-col rounded-2xl border border-line bg-surface p-5 no-underline shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/50 hover:shadow-md'
+
+                return isExternal ? (
+                  <a key={proj.id} href={href} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                    {cardInner}
+                  </a>
+                ) : (
+                  <Link key={proj.id} href={href} className={cardClass}>
+                    {cardInner}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
       </>
     ),
     reports: (

@@ -66,6 +66,7 @@ export function buildNav(locale: Locale, divisions: { slug: string; title: strin
       label: t(locale, 'newsDocs'),
       children: [
         { label: t(locale, 'news'), href: p('/news') },
+        { label: locale === 'th' ? 'โครงการเด่น' : 'Our Projects', href: p('/projects') },
         { label: t(locale, 'reports'), href: p('/reports') },
         { label: t(locale, 'procurement'), href: p('/procurement') },
         { label: locale === 'th' ? 'สื่อประชาสัมพันธ์ / จดหมายข่าว' : 'Newsletters & Media', href: p('/newsletter') },

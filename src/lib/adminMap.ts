@@ -70,6 +70,10 @@ export const NAV_GROUPS: AdminGroup[] = [
       { id: 'past-executives', label: 'ทำเนียบผู้บังคับบัญชา', icon: 'people', href: `${C}/past-executives`, module: 'executives' },
       { id: 'divisions', label: 'หน่วยงานภายใน', icon: 'building', href: `${C}/divisions`, module: 'divisions' },
       { id: 'about', label: 'เกี่ยวกับเรา', icon: 'info', href: `${G}/about-pages`, module: 'about' },
+      { id: 'featured-projects', label: 'โครงการเด่น', icon: 'flask', href: `${C}/projects`, module: 'projects' },
+      { id: 'project-books', label: 'เอกสารชั้นหนังสือ (Medical / ISO)', icon: 'info', href: `${C}/project-books`, module: 'projects' },
+      { id: 'project-docs', label: 'เอกสารดาวน์โหลด (KM / WHO)', icon: 'info', href: `${C}/project-docs`, module: 'projects' },
+      { id: 'achievements', label: 'ผลงานและรางวัล (วิจัย / นวัตกรรม)', icon: 'flask', href: `${C}/achievements`, module: 'projects' },
       { id: 'links', label: 'ลิงก์หน่วยงานที่เกี่ยวข้อง', icon: 'link', href: `${C}/external-links`, module: 'projects' },
     ],
   },
@@ -133,6 +137,7 @@ export const PAGE_MAP: { section: string; rows: PageRow[] }[] = [
     section: 'ข่าวและเอกสาร',
     rows: [
       { page: 'ข่าวประชาสัมพันธ์และกิจกรรม', view: '/news', what: 'หัวข้อข่าว รูปปก เนื้อหา วันที่จัดกิจกรรม/เผยแพร่', editLabel: 'แก้ข่าว', editHref: `${C}/news`, module: 'projects' },
+      { page: 'โครงการเด่น', view: '/projects', what: 'โครงการวิจัยและโครงการเด่นของสถาบัน (แสดงบนหน้าแรก)', editLabel: 'แก้โครงการเด่น', editHref: `${C}/projects`, module: 'projects' },
       { page: 'รายงานประจำปี', view: '/reports', what: 'รายงานประจำปี (PDF)', editLabel: 'แก้รายงาน', editHref: `${C}/projects-and-reports?where[itemType][equals]=annual_report`, module: 'projects' },
       { page: 'ประกาศจัดซื้อจัดจ้าง', view: '/procurement', what: 'ประกาศจัดซื้อจัดจ้าง ไฟล์ PDF ปีงบประมาณ สถานะเผยแพร่', editLabel: 'แก้ประกาศ', editHref: `${C}/procurements`, module: 'procurement' },
       { page: 'สื่อประชาสัมพันธ์ / จดหมายข่าว', view: '/newsletter', what: 'จดหมายข่าวและสารประชาสัมพันธ์ (PDF ไร้โฆษณา)', editLabel: 'แก้จดหมายข่าว', editHref: `${C}/newsletters`, module: 'projects' },

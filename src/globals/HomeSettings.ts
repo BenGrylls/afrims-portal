@@ -24,6 +24,7 @@ export const HomeSettings: GlobalConfig = {
         { blockType: 'quickAccess', enabled: true },
         { blockType: 'services', enabled: true },
         { blockType: 'news', enabled: true },
+        { blockType: 'projects', enabled: true },
         { blockType: 'reports', enabled: true },
         { blockType: 'events', enabled: true },
       ],
@@ -142,6 +143,16 @@ export const HomeSettings: GlobalConfig = {
           labels: {
             singular: 'ข่าวประชาสัมพันธ์และกิจกรรม (News)',
             plural: 'ข่าวประชาสัมพันธ์และกิจกรรม',
+          },
+          fields: [
+            { name: 'enabled', label: 'แสดงบนหน้าแรก', type: 'checkbox', defaultValue: true },
+          ],
+        },
+        {
+          slug: 'projects',
+          labels: {
+            singular: 'โครงการเด่น (Our Projects)',
+            plural: 'โครงการเด่น',
           },
           fields: [
             { name: 'enabled', label: 'แสดงบนหน้าแรก', type: 'checkbox', defaultValue: true },

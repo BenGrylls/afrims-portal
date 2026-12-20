@@ -76,6 +76,10 @@ export interface Config {
     'past-executives': PastExecutive;
     divisions: Division;
     'projects-and-reports': ProjectsAndReport;
+    projects: Project;
+    'project-books': ProjectBook;
+    'project-docs': ProjectDoc;
+    achievements: Achievement;
     news: News;
     'external-links': ExternalLink;
     'calendar-events': CalendarEvent;
@@ -96,6 +100,10 @@ export interface Config {
     'past-executives': PastExecutivesSelect<false> | PastExecutivesSelect<true>;
     divisions: DivisionsSelect<false> | DivisionsSelect<true>;
     'projects-and-reports': ProjectsAndReportsSelect<false> | ProjectsAndReportsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    'project-books': ProjectBooksSelect<false> | ProjectBooksSelect<true>;
+    'project-docs': ProjectDocsSelect<false> | ProjectDocsSelect<true>;
+    achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     'external-links': ExternalLinksSelect<false> | ExternalLinksSelect<true>;
     'calendar-events': CalendarEventsSelect<false> | CalendarEventsSelect<true>;
@@ -621,6 +629,159 @@ export interface ProjectsAndReport {
   createdAt: string;
 }
 /**
+ * การ์ดทางเข้าโครงการเด่นบนหน้าแรก (รองรับลิงก์ภายนอก, หน้าหมวดหมู่ในเว็บ, และหน้ารายละเอียด)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  /**
+   * ระบบแปลเก็บลงโหมด English ให้อัตโนมัติ (แก้ไขเองได้)
+   */
+  title: string;
+  icon?: ('graduation' | 'map' | 'book' | 'award' | 'folder' | 'globe' | 'trophy' | 'flask') | null;
+  linkType: 'internal' | 'external' | 'detail';
+  /**
+   * เว้นว่าง=ต่อท้าย
+   */
+  orderNumber?: number | null;
+  published?: boolean | null;
+  /**
+   * ตัวอย่าง: /projects/books/medical-report, /projects/books/iso, /projects/docs/km, /projects/docs/who, /projects/achievements, /reports
+   */
+  internalPath?: string | null;
+  /**
+   * เช่น https://gistdaportal.gistda.or.th/afrims/smart/
+   */
+  externalUrl?: string | null;
+  tag?: string | null;
+  summary?: string | null;
+  coverImage?: (number | null) | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  pdfDocument?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * เอกสารแบบชั้นหนังสือ 4 คอลัมน์สำหรับ Medical Scientific Report และ ISO Certification (เปิดอ่าน PDF เต็มจอ + ดึงปกอัตโนมัติ)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-books".
+ */
+export interface ProjectBook {
+  id: number;
+  category: 'medical-report' | 'iso';
+  /**
+   * เช่น 2568, ISO 15189:2022
+   */
+  yearOrBadge?: string | null;
+  /**
+   * ระบบแปลเก็บลงโหมด English ให้อัตโนมัติ (แก้ไขเองได้)
+   */
+  title: string;
+  /**
+   * เว้นว่าง=ต่อท้าย
+   */
+  orderNumber?: number | null;
+  published?: boolean | null;
+  pdfDocument: number | Media;
+  coverImage?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * รายการไฟล์ดาวน์โหลดพร้อมระบบค้นหาสำหรับ AFRIMS KM และ WHO Collaborating Center
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-docs".
+ */
+export interface ProjectDoc {
+  id: number;
+  category: 'km' | 'who';
+  /**
+   * เช่น คู่มือปฏิบัติงาน, บทความ KM, ปี 2569
+   */
+  subCategory?: string | null;
+  /**
+   * ระบบแปลเก็บลงโหมด English ให้อัตโนมัติ (แก้ไขเองได้)
+   */
+  title: string;
+  publishedDate?: string | null;
+  /**
+   * เว้นว่าง=ต่อท้าย
+   */
+  orderNumber?: number | null;
+  published?: boolean | null;
+  description?: string | null;
+  file?: (number | null) | Media;
+  /**
+   * เช่น https://...
+   */
+  externalUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * ศูนย์รวมผลงานวิจัย นวัตกรรม รางวัลเกียรติยศ และบทความล่าสุด (รองรับอัลบั้มภาพและไฟล์ PDF)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements".
+ */
+export interface Achievement {
+  id: number;
+  category: 'research' | 'innovation' | 'award' | 'article';
+  /**
+   * เช่น 2569, รางวัลดีเด่น
+   */
+  yearOrBadge?: string | null;
+  /**
+   * ระบบแปลเก็บลงโหมด English ให้อัตโนมัติ (แก้ไขเองได้)
+   */
+  title: string;
+  publishedDate?: string | null;
+  /**
+   * เว้นว่าง=ต่อท้าย
+   */
+  orderNumber?: number | null;
+  published?: boolean | null;
+  coverImage?: (number | null) | Media;
+  summary?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  album?: (number | Media)[] | null;
+  pdfDocument?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * ข่าวประชาสัมพันธ์และกิจกรรมของสถาบัน — หากกรอก “วันที่จัดกิจกรรม” ระบบจะนำไปแสดงในหน้าปฏิทินให้อัตโนมัติ
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -767,6 +928,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects-and-reports';
         value: number | ProjectsAndReport;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'project-books';
+        value: number | ProjectBook;
+      } | null)
+    | ({
+        relationTo: 'project-docs';
+        value: number | ProjectDoc;
+      } | null)
+    | ({
+        relationTo: 'achievements';
+        value: number | Achievement;
       } | null)
     | ({
         relationTo: 'news';
@@ -1139,6 +1316,77 @@ export interface ProjectsAndReportsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  icon?: T;
+  linkType?: T;
+  orderNumber?: T;
+  published?: T;
+  internalPath?: T;
+  externalUrl?: T;
+  tag?: T;
+  summary?: T;
+  coverImage?: T;
+  content?: T;
+  pdfDocument?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-books_select".
+ */
+export interface ProjectBooksSelect<T extends boolean = true> {
+  category?: T;
+  yearOrBadge?: T;
+  title?: T;
+  orderNumber?: T;
+  published?: T;
+  pdfDocument?: T;
+  coverImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-docs_select".
+ */
+export interface ProjectDocsSelect<T extends boolean = true> {
+  category?: T;
+  subCategory?: T;
+  title?: T;
+  publishedDate?: T;
+  orderNumber?: T;
+  published?: T;
+  description?: T;
+  file?: T;
+  externalUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements_select".
+ */
+export interface AchievementsSelect<T extends boolean = true> {
+  category?: T;
+  yearOrBadge?: T;
+  title?: T;
+  publishedDate?: T;
+  orderNumber?: T;
+  published?: T;
+  coverImage?: T;
+  summary?: T;
+  content?: T;
+  album?: T;
+  pdfDocument?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news_select".
  */
 export interface NewsSelect<T extends boolean = true> {
@@ -1304,6 +1552,12 @@ export interface HomeSetting {
             id?: string | null;
             blockName?: string | null;
             blockType: 'news';
+          }
+        | {
+            enabled?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'projects';
           }
         | {
             enabled?: boolean | null;
@@ -2173,6 +2427,13 @@ export interface HomeSettingsSelect<T extends boolean = true> {
               blockName?: T;
             };
         news?:
+          | T
+          | {
+              enabled?: T;
+              id?: T;
+              blockName?: T;
+            };
+        projects?:
           | T
           | {
               enabled?: T;
